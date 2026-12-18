@@ -10,3 +10,4 @@ data/processed/*
 
 data/quarantine/*
 data/reports/*
+.env
