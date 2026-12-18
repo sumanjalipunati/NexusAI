@@ -145,3 +145,102 @@ It does not represent live industrial equipment data.
 | WP10 | Machine learning and MLflow | Planned |
 | WP11 | Reliability and security | Planned |
 | WP12 | Azure and CI/CD | Planned |
+## WP2 - PostgreSQL and Reliable Batch Ingestion
+
+**Status:** Completed
+
+### Technologies
+
+Python, PostgreSQL 17, Docker, Docker Compose,
+SQLAlchemy, Pandas, psycopg2 and Pytest.
+
+### Database Architecture
+
+| Schema | Responsibility |
+|---|---|
+| metadata | Source registration and execution tracking |
+| staging | Standardized incoming records |
+| core | Persistent validated business records |
+| analytics | Business-facing analytical views |
+
+### Implemented Features
+
+- SHA-256 source fingerprinting
+- Automated batch ingestion
+- Row-level validation and quarantine
+- Idempotent core loading
+- Historical record conflict detection
+- Database integrity constraints
+- Source-level transaction locking
+- Atomic database transactions
+- Record-count reconciliation
+- Execution duration tracking
+- Failure metadata and quality reports
+
+### Verified Results
+
+| Metric | Result |
+|---|---:|
+| Dataset records | 10,000 |
+| Core products | 10,000 |
+| Core observations | 10,000 |
+| Machine failures | 339 |
+| Failure rate | 3.39% |
+| Duplicate observations skipped | 10,000 |
+| Invalid records quarantined | 3 |
+| Conflicting observations detected | 1 |
+| Python regression tests passed | 45 |
+| SQL integrity checks passed | 5 |
+
+### Database Setup
+
+Configure a local .env file using .env.example.
+
+Start PostgreSQL:
+
+    docker compose up -d
+
+Initialize the database using SQL scripts 01 through 07
+and 09 in infrastructure/postgres.
+
+Script 08 contains transactional integrity tests.
+
+### Run Ingestion
+
+    python -m src.ingestion.ingest_dataset
+
+### Generate Test Data
+
+    python -m src.ingestion.create_test_data
+
+### Test Invalid Records
+
+    python -m src.ingestion.ingest_dataset --file data/raw/test_data/invalid_records.csv
+
+### Test Conflicting Records
+
+    python -m src.ingestion.ingest_dataset --file data/raw/test_data/conflicting_records.csv
+
+The conflict test intentionally returns a nonzero exit code.
+
+### Run Regression Tests
+
+    python -m pytest tests/ -v
+
+### Known Limitations
+
+- Synthetic source dataset.
+- Local batch processing only.
+- Staging retention policy not implemented.
+- Automated stale-run recovery not implemented.
+- Production security hardening remains pending.
+- Integration scenarios require manual execution.
+- Initial two execution durations predate the timestamp fix.
+- Rollback after actual core insertion requires further testing.
+
+### Next Work Package
+
+WP3 - Automated ETL Pipelines and Apache Airflow.
+
+Release: v0.2.0
+
