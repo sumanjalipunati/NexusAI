@@ -244,3 +244,131 @@ WP3 - Automated ETL Pipelines and Apache Airflow.
 
 Release: v0.2.0
 
+
+---
+
+## WP3 - ETL Orchestration with Apache Airflow
+
+Status: Completed implementation and local verification
+
+### Objective
+
+Automate the existing NexusAI ingestion pipeline using Apache Airflow,
+with task dependencies, scheduling, retries, data quality verification
+and operational monitoring.
+
+### Technology Stack
+
+- Apache Airflow 3.1.0
+- Python 3.11
+- PostgreSQL 17
+- Docker and Docker Compose
+- LocalExecutor
+- SQLAlchemy
+- Pytest
+
+### Pipeline Architecture
+
+1. Check source file availability.
+2. Verify PostgreSQL connectivity.
+3. Execute the existing ingestion pipeline.
+4. Verify ingestion results against PostgreSQL.
+5. Generate the execution summary.
+
+### Implemented Capabilities
+
+- Automated workflow orchestration
+- Parameterized ingestion scenarios
+- Task dependency management
+- Automatic retry and recovery
+- Execution timeouts
+- Data quality validation and quarantine
+- Idempotent database ingestion
+- Transaction rollback on conflicting records
+- Scheduled execution
+- Interrupted workflow recovery
+- Infrastructure health monitoring
+- Container resource monitoring
+- DAG version tracking
+
+### Failure and Recovery Testing
+
+| Scenario | Result |
+|---|---|
+| Missing source file | PASS |
+| Empty source file | PASS |
+| Invalid records | PASS |
+| Conflicting records | PASS |
+| Simulated temporary connection failure | PASS |
+| Repeated ingestion | PASS |
+| Downstream failure propagation | PASS |
+
+All seven planned scenarios passed.
+
+Two automatically scheduled runs completed successfully.
+An interrupted scheduled run resumed without repeating its
+previously completed ingestion task.
+
+### Automated Regression Testing
+
+- Dataset validation: 20 tests
+- Row-level validation: 10 tests
+- Data transformation: 15 tests
+- Scenario selection: 15 tests
+
+Total: 60 passed in 1.51 seconds.
+
+### Cumulative Database Results - WP2 and WP3
+
+| Metric | Result |
+|---|---:|
+| Total ingestion runs | 13 |
+| Successful ingestion runs | 9 |
+| Intentional failed ingestion runs | 4 |
+| Total records read across runs | 130000 |
+| Accepted records in successful runs | 89994 |
+| Quarantined records in successful runs | 6 |
+| Unique core products | 10000 |
+| Unique core observations | 10000 |
+| Persistent staging records | 89994 |
+| Core insertions from failed runs | 0 |
+
+Repeated processing preserved the unique core observation count.
+
+### Resource Monitoring Snapshot
+
+| Component | Memory Usage | Memory Limit | CPU |
+|---|---|---|---|
+| Airflow | 1.459 GiB | 2.5 GiB | 4.38% |
+| PostgreSQL | 108.9 MiB | 512 MiB | 1.74% |
+
+All four Airflow health components reported healthy.
+
+### Deployment
+
+See infrastructure/airflow/README.md for metadata database
+provisioning and Airflow deployment instructions.
+
+### Scheduling
+
+The business DAG is configured for daily execution at 06:00 UTC.
+Catchup is disabled and concurrent active runs are limited to one.
+
+The DAG remains intentionally paused because the current source
+dataset is static.
+
+### Known Limitations
+
+- Local development deployment, not production infrastructure.
+- Static synthetic dataset without source event timestamps.
+- No genuine incremental ingestion or historical backfill.
+- Retry recovery tested using a simulated connection failure.
+- Resource measurements are snapshots, not load benchmarks.
+- Persistent staging requires a retention policy.
+- Production secret management and access controls remain pending.
+- Airflow integration scenarios were verified manually.
+- Fresh-installation reproducibility has not been independently tested.
+- Duplicate CLI DAG listing observed despite unique DAG registrations.
+- One historical failed run has incomplete acceptance-count metadata.
+- Stale ingestion run recovery remains a future improvement.
+

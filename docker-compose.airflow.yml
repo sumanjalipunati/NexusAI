@@ -1,0 +1,44 @@
+services:
+  airflow:
+    image: apache/airflow:3.1.0-python3.11
+    container_name: nexusai-airflow
+    command: standalone
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__PARALLELISM: "1"
+      AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: "1"
+      AIRFLOW__CORE__MAX_ACTIVE_RUNS_PER_DAG: "1"
+      AIRFLOW__DAG_PROCESSOR__PARSING_PROCESSES: "1"
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: ${AIRFLOW__DATABASE__SQL_ALCHEMY_CONN}
+
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+      PYTHONPATH: /opt/nexusai
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    volumes:
+      - airflow_home:/opt/airflow
+      - ./airflow/dags:/opt/airflow/dags:ro
+      - ./airflow/logs:/opt/airflow/logs
+      - ./airflow/plugins:/opt/airflow/plugins:ro
+      - ./src:/opt/nexusai/src:ro
+      - ./data/raw:/opt/nexusai/data/raw:ro
+      - ./data/reports:/opt/nexusai/data/reports
+
+    mem_limit: 2560m
+    cpus: 2.0
+
+volumes:
+  airflow_home:

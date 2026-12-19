@@ -1,13 +1,25 @@
+# Python environment and cache
 .venv/
 __pycache__/
 *.pyc
-.env
 .pytest_cache/
+
+# Environment configuration and credentials
+.env
+simple_auth_manager_passwords.json*
+
+# Generated datasets and reports
 data/raw/*
 data/processed/*
+data/quarantine/*
+data/reports/*
+
+# Logs and editor configuration
 *.log
 .vscode/
 
-data/quarantine/*
-data/reports/*
-.env
+# Airflow runtime files
+airflow/logs/
+airflow/airflow.cfg
+airflow/airflow.db
+airflow/webserver_config.py
