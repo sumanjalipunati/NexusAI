@@ -372,3 +372,333 @@ dataset is static.
 - One historical failed run has incomplete acceptance-count metadata.
 - Stale ingestion run recovery remains a future improvement.
 
+
+---
+
+# WP4 - Event-Driven Data Engineering with Apache Kafka
+
+Status: Implementation and testing completed.
+
+## Objective
+
+Extend NexusAI from scheduled batch ingestion to event-driven
+streaming ingestion using Apache Kafka and PostgreSQL.
+
+The implementation replays the synthetic UCI AI4I 2020 dataset
+as simulated equipment observations.
+
+## Technology Stack
+
+- Apache Kafka 4.1.0
+- KRaft architecture
+- Docker and Docker Compose
+- Python 3.11
+- confluent-kafka 2.16.2
+- PostgreSQL 17
+- SQLAlchemy
+- JSON and SHA-256
+- pytest and unittest.mock
+
+## Streaming Architecture
+
+    AI4I Dataset
+        |
+    Event Simulator
+        |
+    Kafka Producer
+        |
+    Equipment Events Topic
+        |
+    Operational Consumer
+        |
+    Event Validation
+        |
+        +-- Valid Events --> PostgreSQL
+        |
+        +-- Invalid or Conflicting Events --> Dead-Letter Topic
+
+The existing batch ingestion architecture remains independent.
+
+## Implemented Capabilities
+
+- Containerized Kafka infrastructure using KRaft.
+- Persistent Kafka storage and configurable retention.
+- Three-partition equipment event topic.
+- Dedicated dead-letter topic.
+- Simulation of ten equipment units.
+- Versioned event schema with strict validation.
+- Deterministic UUID5 event identities.
+- Configurable event publishing rates.
+- Idempotent Kafka producer configuration.
+- Delivery acknowledgment reconciliation.
+- Consumer groups and manual offset management.
+- Dead-letter routing with original payload preservation.
+- Transactional PostgreSQL persistence.
+- SHA-256 payload hashing.
+- Duplicate detection and conflict handling.
+- Database outage recovery.
+- Consumer crash recovery.
+- Field-level batch and streaming reconciliation.
+
+## Benchmark Results
+
+| Metric | Verified Result |
+| --- | ---: |
+| Benchmark events published | 10000 |
+| Benchmark events persisted | 10000 |
+| Producer delivery failures | 0 |
+| Producer duration | 1.26 seconds |
+| Producer throughput | 7913.89 events/sec |
+| Consumer duration | 127.39 seconds |
+| Consumer throughput | 78.50 events/sec |
+| Missing benchmark records | 0 |
+| Unexpected benchmark records | 0 |
+| Field-level mismatches | 0 |
+| Duplicate stored event IDs | 0 |
+| Benchmark machine failure records | 339 |
+| Final consumer lag | 0 |
+| Total stored streaming events | 10016 |
+
+Producer and consumer measurements were performed separately
+on local infrastructure using simulated data.
+
+These measurements do not represent sustained production
+throughput.
+
+## Reliability Verification
+
+| Experiment | Result |
+| --- | --- |
+| Producer delivery acknowledgment | PASS |
+| Invalid event rejection | PASS |
+| Dead-letter payload preservation | PASS |
+| Consumer offset continuation | PASS |
+| Duplicate replay protection | PASS |
+| Conflicting payload detection | PASS |
+| Database outage recovery | PASS |
+| Consumer crash recovery | PASS |
+| Field-level reconciliation | PASS |
+| Final regression testing | PASS |
+
+Database transactions complete before Kafka offset commitment.
+
+Rejected events require confirmed dead-letter delivery before
+offset commitment.
+
+The pipeline provides at-least-once processing with idempotent
+database persistence, not end-to-end exactly-once delivery.
+
+## Automated Testing
+
+| Component | Passed Tests |
+| --- | ---: |
+| Event schema | 78 |
+| Event simulator | 34 |
+| Consumer validation | 21 |
+| Dead-letter queue | 16 |
+| Producer | 21 |
+| Persistence | 19 |
+| Operational consumer | 22 |
+| WP4 total | 211 |
+| Previous work packages | 60 |
+| Full regression suite | 271 |
+
+Final regression result: 271 passed in 5.10 seconds.
+
+## Resource Usage
+
+Post-benchmark container memory snapshot:
+
+- Kafka: 380.3 MiB
+- PostgreSQL: 39.03 MiB
+- Combined: 419.33 MiB
+
+These are post-benchmark measurements, not peak memory usage.
+
+## Known Limitations
+
+- Synthetic data rather than live equipment measurements.
+- Single Kafka broker without high availability.
+- Local plaintext communication.
+- Manual consumer restart after infrastructure failure.
+- Per-event database transactions and offset commits.
+- Uneven partition distribution.
+- Potential duplicate dead-letter records during replay.
+- No concurrent production-scale load testing.
+- No end-to-end exactly-once delivery guarantee.
+
+## Infrastructure Documentation
+
+See [Kafka Infrastructure Guide](infrastructure/kafka/README.md)
+for configuration, deployment, topic creation, monitoring,
+recovery behavior and operational commands.
+
+## Next Work Package
+
+WP5 - Distributed Data Processing with Apache Spark.
+
+
+---
+
+# WP4 - Event-Driven Data Engineering with Apache Kafka
+
+Status: Implementation and testing completed.
+
+## Objective
+
+Extend NexusAI from scheduled batch ingestion to event-driven
+streaming ingestion using Apache Kafka and PostgreSQL.
+
+The implementation replays the synthetic UCI AI4I 2020 dataset
+as simulated equipment observations.
+
+## Technology Stack
+
+- Apache Kafka 4.1.0
+- KRaft architecture
+- Docker and Docker Compose
+- Python 3.11
+- confluent-kafka 2.16.2
+- PostgreSQL 17
+- SQLAlchemy
+- JSON and SHA-256
+- pytest and unittest.mock
+
+## Streaming Architecture
+
+    AI4I Dataset
+        |
+    Event Simulator
+        |
+    Kafka Producer
+        |
+    Equipment Events Topic
+        |
+    Operational Consumer
+        |
+    Event Validation
+        |
+        +-- Valid Events --> PostgreSQL
+        |
+        +-- Invalid or Conflicting Events --> Dead-Letter Topic
+
+The existing batch ingestion architecture remains independent.
+
+## Implemented Capabilities
+
+- Containerized Kafka infrastructure using KRaft.
+- Persistent Kafka storage and configurable retention.
+- Three-partition equipment event topic.
+- Dedicated dead-letter topic.
+- Simulation of ten equipment units.
+- Versioned event schema with strict validation.
+- Deterministic UUID5 event identities.
+- Configurable event publishing rates.
+- Idempotent Kafka producer configuration.
+- Delivery acknowledgment reconciliation.
+- Consumer groups and manual offset management.
+- Dead-letter routing with original payload preservation.
+- Transactional PostgreSQL persistence.
+- SHA-256 payload hashing.
+- Duplicate detection and conflict handling.
+- Database outage recovery.
+- Consumer crash recovery.
+- Field-level batch and streaming reconciliation.
+
+## Benchmark Results
+
+| Metric | Verified Result |
+| --- | ---: |
+| Benchmark events published | 10000 |
+| Benchmark events persisted | 10000 |
+| Producer delivery failures | 0 |
+| Producer duration | 1.26 seconds |
+| Producer throughput | 7913.89 events/sec |
+| Consumer duration | 127.39 seconds |
+| Consumer throughput | 78.50 events/sec |
+| Missing benchmark records | 0 |
+| Unexpected benchmark records | 0 |
+| Field-level mismatches | 0 |
+| Duplicate stored event IDs | 0 |
+| Benchmark machine failure records | 339 |
+| Final consumer lag | 0 |
+| Total stored streaming events | 10016 |
+
+Producer and consumer measurements were performed separately
+on local infrastructure using simulated data.
+
+These measurements do not represent sustained production
+throughput.
+
+## Reliability Verification
+
+| Experiment | Result |
+| --- | --- |
+| Producer delivery acknowledgment | PASS |
+| Invalid event rejection | PASS |
+| Dead-letter payload preservation | PASS |
+| Consumer offset continuation | PASS |
+| Duplicate replay protection | PASS |
+| Conflicting payload detection | PASS |
+| Database outage recovery | PASS |
+| Consumer crash recovery | PASS |
+| Field-level reconciliation | PASS |
+| Final regression testing | PASS |
+
+Database transactions complete before Kafka offset commitment.
+
+Rejected events require confirmed dead-letter delivery before
+offset commitment.
+
+The pipeline provides at-least-once processing with idempotent
+database persistence, not end-to-end exactly-once delivery.
+
+## Automated Testing
+
+| Component | Passed Tests |
+| --- | ---: |
+| Event schema | 78 |
+| Event simulator | 34 |
+| Consumer validation | 21 |
+| Dead-letter queue | 16 |
+| Producer | 21 |
+| Persistence | 19 |
+| Operational consumer | 22 |
+| WP4 total | 211 |
+| Previous work packages | 60 |
+| Full regression suite | 271 |
+
+Final regression result: 271 passed in 5.10 seconds.
+
+## Resource Usage
+
+Post-benchmark container memory snapshot:
+
+- Kafka: 380.3 MiB
+- PostgreSQL: 39.03 MiB
+- Combined: 419.33 MiB
+
+These are post-benchmark measurements, not peak memory usage.
+
+## Known Limitations
+
+- Synthetic data rather than live equipment measurements.
+- Single Kafka broker without high availability.
+- Local plaintext communication.
+- Manual consumer restart after infrastructure failure.
+- Per-event database transactions and offset commits.
+- Uneven partition distribution.
+- Potential duplicate dead-letter records during replay.
+- No concurrent production-scale load testing.
+- No end-to-end exactly-once delivery guarantee.
+
+## Infrastructure Documentation
+
+See [Kafka Infrastructure Guide](infrastructure/kafka/README.md)
+for configuration, deployment, topic creation, monitoring,
+recovery behavior and operational commands.
+
+## Next Work Package
+
+WP5 - Distributed Data Processing with Apache Spark.
+
