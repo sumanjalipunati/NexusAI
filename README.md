@@ -702,3 +702,73 @@ recovery behavior and operational commands.
 
 WP5 - Distributed Data Processing with Apache Spark.
 
+
+## WP5 - Apache Spark Batch and Streaming Processing
+
+**Status: Implementation and verification completed**
+
+WP5 extends NexusAI with Apache Spark for batch processing,
+streaming validation, analytical aggregation and controlled
+performance benchmarking.
+
+### Implemented capabilities
+
+- Explicit Spark schemas and CSV ingestion
+- Thirteen batch data quality rules
+- Record quarantine and validation reporting
+- Bronze, Silver and Gold Parquet storage
+- Execution metadata and data lineage
+- Business KPI aggregation
+- Partitioning, caching and broadcast join experiments
+- Benchmark datasets containing up to one million records
+- Kafka integration through Spark Structured Streaming
+- Thirteen streaming validation rules
+- Checkpoint-based graceful restart recovery
+- Stateful deduplication experiments
+- Event-time watermarks and window aggregation
+
+### Verified results
+
+| Metric | Result |
+| --- | ---: |
+| Original dataset | 10,000 observations |
+| Machine failures | 339 |
+| Failure rate | 3.39% |
+| Pandas-Spark transformation mismatches | 0 |
+| Largest benchmark dataset | 1,000,000 rows |
+| Classified streaming messages | 125 |
+| Accepted streaming messages | 120 |
+| Quarantined streaming messages | 5 |
+| New WP5 automated tests | 195 |
+| Full regression tests passed | 466/466 |
+
+### Performance benchmark
+
+| Dataset size | Pandas median | Spark median |
+| ---: | ---: | ---: |
+| 10,000 | 0.0142 s | 0.5581 s |
+| 100,000 | 0.0247 s | 0.4580 s |
+| 1,000,000 | 0.6231 s | 0.4386 s |
+
+Spark was approximately 1.42 times faster for the measured
+one-million-row aggregation workload.
+
+These results are specific to the local hardware, synthetic
+dataset and benchmark configuration.
+
+### Technology
+
+Apache Spark 4.0.1, Python 3.12, Java 17, PyArrow,
+Parquet, Kafka and WSL2 Ubuntu.
+
+Spark dependencies are maintained in requirements-spark.txt.
+
+Detailed documentation:
+[WP5 Spark Technical Guide](infrastructure/spark/README.md)
+
+### Scope
+
+WP5 demonstrates locally tested batch and streaming processing.
+Distributed cluster execution, production fault tolerance and
+transactional lakehouse storage remain outside the verified scope.
+
