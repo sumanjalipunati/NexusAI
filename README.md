@@ -772,3 +772,85 @@ WP5 demonstrates locally tested batch and streaming processing.
 Distributed cluster execution, production fault tolerance and
 transactional lakehouse storage remain outside the verified scope.
 
+
+## WP6 - Transactional Data Lakehouse with Delta Lake
+
+**Status: Implementation and verification completed**
+
+WP6 extends NexusAI with transactional Lakehouse storage,
+incremental batch processing, Kafka integration, data lineage,
+recovery mechanisms and consistent analytical publication.
+
+### Implemented capabilities
+
+- Delta Lake Bronze, Silver and Gold architecture
+- ACID table transactions and schema enforcement
+- Schema evolution and CHECK constraints
+- Incremental ingestion with SHA-256 file fingerprints
+- Insert-only MERGE and immutable observation policies
+- Duplicate, invalid and conflicting record handling
+- Version-based and timestamp-based time travel
+- Historical table restoration
+- Change Data Feed and incremental audit processing
+- Kafka-to-Delta streaming ingestion
+- Transactional streaming processing outcomes
+- Checkpoint-based and idempotent recovery
+- Version-pinned Gold publication manifests
+- OPTIMIZE and VACUUM retention safeguards
+
+### Verified results
+
+| Metric | Result |
+| --- | ---: |
+| Batch Bronze records | 11,115 |
+| Batch Silver observations | 11,000 |
+| Identical batch records skipped | 100 |
+| Conflicting batch records quarantined | 10 |
+| Invalid batch records quarantined | 5 |
+| Streaming messages processed | 43 |
+| Accepted streaming events | 33 |
+| Duplicate streaming events | 3 |
+| Conflicting streaming events | 1 |
+| Invalid streaming events | 6 |
+| Compaction experiment file count | 40 to 1 |
+| Active file size reduction | 51.02% |
+| New WP6 automated tests | 85 |
+| Project regression tests passed | 551/551 |
+
+### Reliability and recovery
+
+Controlled experiments verified recovery from interrupted
+Silver processing, Change Data Feed audit persistence,
+streaming outcome persistence and partial Gold publication.
+
+Batch Silver recovery requires evidence-based manual
+reconciliation for unresolved executions.
+
+Gold publication manifests provide consistent logical
+snapshots across analytical tables.
+
+### Technology
+
+Delta Lake 4.0.0, Apache Spark 4.0.1, Apache Kafka,
+Python 3.12, Java 17 and WSL2 Ubuntu.
+
+Dependencies are maintained in requirements-lakehouse.txt.
+
+### Detailed documentation
+
+[WP6 Lakehouse Technical Guide](infrastructure/lakehouse/README.md)
+
+### Scope and limitations
+
+WP6 uses public synthetic data, simulated equipment events
+and local single-writer Spark execution.
+
+Production-scale concurrency, distributed cloud execution,
+physical multi-table atomicity and disaster recovery
+remain outside the verified scope.
+
+Databricks and Azure deployment have not been completed.
+
+### Next work package
+
+WP7 - Analytics Engineering with dbt and Power BI.

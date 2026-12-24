@@ -1,0 +1,6 @@
+-r requirements-spark.txt
+
+delta-spark==4.0.0
+importlib_metadata==10.2.0
+lazy-importer==0.1.0
+zipp==4.1.2

@@ -177,7 +177,7 @@ def validate_event(event):
     ):
         add_error(
             "EV009", "source_observation_id",
-            "Expected a positive integer"
+            "Expected an integer between 1 and 2147483647"
         )
 
     for field in ("equipment_id", "product_id"):
@@ -215,7 +215,7 @@ def validate_event(event):
     ):
         add_error(
             "EV013", "rotational_speed_rpm",
-            "Expected a positive integer"
+            "Expected an integer between 1 and 2147483647"
         )
 
     if not valid_number(event["torque_nm"]):
@@ -227,7 +227,7 @@ def validate_event(event):
     if not valid_integer(event["tool_wear_min"]):
         add_error(
             "EV015", "tool_wear_min",
-            "Expected a nonnegative integer"
+            "Expected an integer between 0 and 2147483647"
         )
 
     for field in FAILURE_FIELDS:
