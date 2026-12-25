@@ -1,0 +1,90 @@
+table Quality
+	lineageTag: 70c4a2a4-60f0-4433-b322-b1f122a971f9
+
+	measure 'Total messages' = SUM('Quality'[Total])
+		formatString: #,0
+		lineageTag: 9401a3ef-150d-44b2-8ed5-1cf3fc390eb4
+
+	measure 'Accepted messages' = SUM('Quality'[Accepted])
+		formatString: #,0
+		lineageTag: 7296afb3-8cbe-4a43-b449-6af72902c87a
+
+	measure 'Invalid messages' = SUM('Quality'[Invalid])
+		formatString: #,0
+		lineageTag: 864a0002-5c1d-4412-8942-63d1b66b6ce7
+
+	measure 'Conflict messages' = SUM('Quality'[Conflict])
+		formatString: #,0
+		lineageTag: 2b3cc904-2b07-4249-8cbf-3e0f9b3670e5
+
+	measure 'Duplicate messages' = SUM('Quality'[Duplicate])
+		formatString: #,0
+		lineageTag: 017b63b2-b5d1-424e-ae4d-3801ab048fb3
+
+	measure 'Rejected messages' = SUM('Quality'[Rejected])
+		formatString: #,0
+		lineageTag: 6a28fbfc-da46-46d7-b0f5-27727da87726
+
+	measure 'Accepted share' = DIVIDE([Accepted messages], [Total messages])
+		formatString: 0.00%
+		lineageTag: 329d870e-730d-4304-910b-4f9dd5faa531
+
+	measure 'Rejected share' = DIVIDE([Rejected messages], [Total messages])
+		formatString: 0.00%
+		lineageTag: 03239128-ea51-4465-961f-179179ed7720
+
+	measure 'Duplicate share' = DIVIDE([Duplicate messages], [Total messages])
+		formatString: 0.00%
+		lineageTag: e5859e88-9aec-400f-ad78-2248bf77529c
+
+	column EditionId
+		dataType: int64
+		isHidden
+		lineageTag: 9eddf558-a8ba-44c1-b201-44e3bb032845
+		summarizeBy: none
+		sourceColumn: EditionId
+
+	column Total
+		dataType: int64
+		lineageTag: d8fb4b87-0195-4c47-a299-acce05259994
+		summarizeBy: none
+		sourceColumn: Total
+
+	column Accepted
+		dataType: int64
+		lineageTag: 8fab65a9-a79f-43f6-9819-e660115b3192
+		summarizeBy: none
+		sourceColumn: Accepted
+
+	column Invalid
+		dataType: int64
+		lineageTag: 2c6fb3fb-6934-4443-9a92-7c9f6f92e161
+		summarizeBy: none
+		sourceColumn: Invalid
+
+	column Conflict
+		dataType: int64
+		lineageTag: 826a240b-211b-4b0f-a4ba-4425ee4ca901
+		summarizeBy: none
+		sourceColumn: Conflict
+
+	column Duplicate
+		dataType: int64
+		lineageTag: bfb1b5ff-3a3c-47d4-91d3-4faeb03d3f6d
+		summarizeBy: none
+		sourceColumn: Duplicate
+
+	column Rejected
+		dataType: int64
+		lineageTag: 942d6d64-1ef7-457f-99f3-2bc3878743c6
+		summarizeBy: none
+		sourceColumn: Rejected
+
+	partition Quality = m
+		mode: import
+		source =
+				let
+				    DB = PostgreSQL.Database("127.0.0.1:5432", "nexusai", [Query="select g.edition as ""EditionId"", (item->>'total_messages')::bigint as ""Total"" , (item->>'accepted_messages')::bigint as ""Accepted"" , (item->>'invalid_messages')::bigint as ""Invalid"" , (item->>'conflicting_messages')::bigint as ""Conflict"" , (item->>'duplicate_messages')::bigint as ""Duplicate"" , (item->>'rejected_messages')::bigint as ""Rejected""  from bi.published_gold g cross join lateral jsonb_array_elements(g.payload->'data'->'streaming_quality_summary') item where g.edition=1 and g.kind='simulation' and g.is_synthetic"])
+				in
+				    DB
+

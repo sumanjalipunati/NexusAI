@@ -2,6 +2,15 @@
 
 ## Enterprise Data & AI Intelligence Platform
 
+**Latest tagged baseline v0.6.0 | Local candidate v0.7.0**
+
+[WP7 technical handbook](docs/wp7-handbook.md) | [Verification evidence](docs/verification/wp7-final.md) | [Release notes](docs/release-v0.7.0.md) | [Power BI project](powerbi/NexusAI.pbip)
+
+WP7 adds private dbt models, verified Delta synchronization, a pinned
+Power BI project and a manual Airflow workflow. The original ingestion
+examples below describe individual work packages. See the handbook for
+the end-to-end analytics entry points.
+
 NexusAI is an end-to-end data engineering and AI platform
 designed to integrate structured operational data and
 unstructured enterprise knowledge.
@@ -51,32 +60,13 @@ Status: Completed - Local Prototype
 | Passing tests | 45 |
 | Failed tests | 0 |
 
-## Technology Stack
+## Local stack
 
-### Currently Implemented
-
-- Python 3.11
-- Pandas
-- NumPy
-- Pytest
-- Git
-- CSV-based intermediate storage
-
-### Planned Technologies
-
-- PostgreSQL
-- Docker
-- Apache Airflow
-- Apache Kafka
-- Apache Spark
-- Delta Lake
-- Databricks
-- dbt
-- Power BI
-- pgvector
-- RAG
-- MLflow
-- Microsoft Azure
+Windows Python 3.11 runs the original application and a separate dbt
+environment. Docker Compose provides PostgreSQL 17, Kafka 4.1 and Airflow
+3.1. Ubuntu on WSL2 runs Python 3.12, Spark 4.0.1 and Delta 4.0.0.
+The local Power BI project imports published summaries from PostgreSQL.
+See [dependencies and setup](docs/wp7-dependencies.md).
 
 ## Execution
 
@@ -119,27 +109,23 @@ UCI AI4I 2020 Predictive Maintenance Dataset.
 The dataset contains synthetic industrial observations.
 It does not represent live industrial equipment data.
 
-## Current Limitations
+## Scope
 
-- Local CSV-based storage.
-- No live sensor integration.
-- No source observation timestamps.
-- No persistent execution history.
-- No distributed processing.
-- No production database integration.
-- No automated cloud deployment.
+All inputs are synthetic or simulated. AI4I has no measurement timestamps.
+Operational, Delta batch and simulated populations have different counts.
+No cloud deployment or production availability guarantee is implied.
 
 ## Development Roadmap
 
 | Work Package | Description | Status |
 |---|---|---|
 | WP1 | Data foundation | Completed |
-| WP2 | PostgreSQL and ingestion | Planned |
-| WP3 | ETL and Airflow | Planned |
-| WP4 | Kafka streaming | Planned |
-| WP5 | Distributed processing | Planned |
-| WP6 | Lakehouse architecture | Planned |
-| WP7 | Analytics engineering | Planned |
+| WP2 | PostgreSQL and ingestion | Completed locally |
+| WP3 | ETL and Airflow | Completed locally |
+| WP4 | Kafka streaming | Completed locally |
+| WP5 | Distributed processing | Completed locally |
+| WP6 | Lakehouse architecture | Completed locally |
+| WP7 | Analytics engineering | Release candidate |
 | WP8 | RAG and vector search | Planned |
 | WP9 | SQL and RAG integration | Planned |
 | WP10 | Machine learning and MLflow | Planned |
@@ -540,169 +526,6 @@ WP5 - Distributed Data Processing with Apache Spark.
 
 ---
 
-# WP4 - Event-Driven Data Engineering with Apache Kafka
-
-Status: Implementation and testing completed.
-
-## Objective
-
-Extend NexusAI from scheduled batch ingestion to event-driven
-streaming ingestion using Apache Kafka and PostgreSQL.
-
-The implementation replays the synthetic UCI AI4I 2020 dataset
-as simulated equipment observations.
-
-## Technology Stack
-
-- Apache Kafka 4.1.0
-- KRaft architecture
-- Docker and Docker Compose
-- Python 3.11
-- confluent-kafka 2.16.2
-- PostgreSQL 17
-- SQLAlchemy
-- JSON and SHA-256
-- pytest and unittest.mock
-
-## Streaming Architecture
-
-    AI4I Dataset
-        |
-    Event Simulator
-        |
-    Kafka Producer
-        |
-    Equipment Events Topic
-        |
-    Operational Consumer
-        |
-    Event Validation
-        |
-        +-- Valid Events --> PostgreSQL
-        |
-        +-- Invalid or Conflicting Events --> Dead-Letter Topic
-
-The existing batch ingestion architecture remains independent.
-
-## Implemented Capabilities
-
-- Containerized Kafka infrastructure using KRaft.
-- Persistent Kafka storage and configurable retention.
-- Three-partition equipment event topic.
-- Dedicated dead-letter topic.
-- Simulation of ten equipment units.
-- Versioned event schema with strict validation.
-- Deterministic UUID5 event identities.
-- Configurable event publishing rates.
-- Idempotent Kafka producer configuration.
-- Delivery acknowledgment reconciliation.
-- Consumer groups and manual offset management.
-- Dead-letter routing with original payload preservation.
-- Transactional PostgreSQL persistence.
-- SHA-256 payload hashing.
-- Duplicate detection and conflict handling.
-- Database outage recovery.
-- Consumer crash recovery.
-- Field-level batch and streaming reconciliation.
-
-## Benchmark Results
-
-| Metric | Verified Result |
-| --- | ---: |
-| Benchmark events published | 10000 |
-| Benchmark events persisted | 10000 |
-| Producer delivery failures | 0 |
-| Producer duration | 1.26 seconds |
-| Producer throughput | 7913.89 events/sec |
-| Consumer duration | 127.39 seconds |
-| Consumer throughput | 78.50 events/sec |
-| Missing benchmark records | 0 |
-| Unexpected benchmark records | 0 |
-| Field-level mismatches | 0 |
-| Duplicate stored event IDs | 0 |
-| Benchmark machine failure records | 339 |
-| Final consumer lag | 0 |
-| Total stored streaming events | 10016 |
-
-Producer and consumer measurements were performed separately
-on local infrastructure using simulated data.
-
-These measurements do not represent sustained production
-throughput.
-
-## Reliability Verification
-
-| Experiment | Result |
-| --- | --- |
-| Producer delivery acknowledgment | PASS |
-| Invalid event rejection | PASS |
-| Dead-letter payload preservation | PASS |
-| Consumer offset continuation | PASS |
-| Duplicate replay protection | PASS |
-| Conflicting payload detection | PASS |
-| Database outage recovery | PASS |
-| Consumer crash recovery | PASS |
-| Field-level reconciliation | PASS |
-| Final regression testing | PASS |
-
-Database transactions complete before Kafka offset commitment.
-
-Rejected events require confirmed dead-letter delivery before
-offset commitment.
-
-The pipeline provides at-least-once processing with idempotent
-database persistence, not end-to-end exactly-once delivery.
-
-## Automated Testing
-
-| Component | Passed Tests |
-| --- | ---: |
-| Event schema | 78 |
-| Event simulator | 34 |
-| Consumer validation | 21 |
-| Dead-letter queue | 16 |
-| Producer | 21 |
-| Persistence | 19 |
-| Operational consumer | 22 |
-| WP4 total | 211 |
-| Previous work packages | 60 |
-| Full regression suite | 271 |
-
-Final regression result: 271 passed in 5.10 seconds.
-
-## Resource Usage
-
-Post-benchmark container memory snapshot:
-
-- Kafka: 380.3 MiB
-- PostgreSQL: 39.03 MiB
-- Combined: 419.33 MiB
-
-These are post-benchmark measurements, not peak memory usage.
-
-## Known Limitations
-
-- Synthetic data rather than live equipment measurements.
-- Single Kafka broker without high availability.
-- Local plaintext communication.
-- Manual consumer restart after infrastructure failure.
-- Per-event database transactions and offset commits.
-- Uneven partition distribution.
-- Potential duplicate dead-letter records during replay.
-- No concurrent production-scale load testing.
-- No end-to-end exactly-once delivery guarantee.
-
-## Infrastructure Documentation
-
-See [Kafka Infrastructure Guide](infrastructure/kafka/README.md)
-for configuration, deployment, topic creation, monitoring,
-recovery behavior and operational commands.
-
-## Next Work Package
-
-WP5 - Distributed Data Processing with Apache Spark.
-
-
 ## WP5 - Apache Spark Batch and Streaming Processing
 
 **Status: Implementation and verification completed**
@@ -851,6 +674,16 @@ remain outside the verified scope.
 
 Databricks and Azure deployment have not been completed.
 
-### Next work package
+## WP7 - Analytics engineering with dbt and Power BI
 
-WP7 - Analytics Engineering with dbt and Power BI.
+The internal dbt build includes five staging views, five intermediate
+views, nine dimensional views and seven reporting views. Operational
+observations (10,000) are a reference population. Local reporting edition
+1 pairs the WP6 batch (11,000 observations) with a separately identified
+simulation (43 messages). Never add these populations.
+
+The BI reader sees complete published editions. Open the project with
+[these verification instructions](powerbi/README.md). Local Desktop refresh
+passed on 25 December 2026. All five pages displayed data matching edition 1.
+
+**Next planned package** is WP8, RAG and vector search.

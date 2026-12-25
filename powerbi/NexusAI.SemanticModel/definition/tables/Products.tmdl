@@ -1,0 +1,70 @@
+table Products
+	lineageTag: b20696b9-a3bd-4621-b89c-66f6ce9448a6
+
+	measure 'Product observations' = SUM('Products'[N])
+		formatString: #,0
+		lineageTag: 73093f93-4c26-42e4-b29c-e1ce7b58b646
+
+	measure 'Product failures' = SUM('Products'[F])
+		formatString: #,0
+		lineageTag: cdceebbf-f95b-44db-9261-f5156fe34813
+
+	measure 'Product failure rate' = DIVIDE([Product failures], [Product observations])
+		formatString: 0.00%
+		lineageTag: 5650dfa7-fa02-40a8-843e-ace55671ff7b
+
+	measure 'Product power kW' = SELECTEDVALUE('Products'[Power])
+		formatString: 0.00
+		lineageTag: fb73e5c7-0ef0-486a-a526-5c5dc5abb4c8
+
+	column EditionId
+		dataType: int64
+		isHidden
+		lineageTag: 8154a8f1-e72a-4df3-9d2b-90e251addcbf
+		summarizeBy: none
+		sourceColumn: EditionId
+
+	column Class
+		dataType: string
+		lineageTag: 7d5d1b7e-4bab-4c14-affa-0232b6f6d86c
+		summarizeBy: none
+		sourceColumn: Class
+
+	column N
+		dataType: int64
+		lineageTag: cbfd62cc-7331-4fc1-90e8-7d5e434991df
+		summarizeBy: none
+		sourceColumn: N
+
+	column F
+		dataType: int64
+		lineageTag: 94da83d5-028c-40ec-a18c-7e21941efee9
+		summarizeBy: none
+		sourceColumn: F
+
+	column Power
+		dataType: double
+		lineageTag: d96001d2-66fe-4d59-a9b9-dda882e8d20f
+		summarizeBy: none
+		sourceColumn: Power
+
+	column Torque
+		dataType: double
+		lineageTag: 79276357-9e9d-449a-b0d1-f25817f256f8
+		summarizeBy: none
+		sourceColumn: Torque
+
+	column Air
+		dataType: double
+		lineageTag: e45cf610-6b6f-4281-a55c-efd9c2f5714a
+		summarizeBy: none
+		sourceColumn: Air
+
+	partition Products = m
+		mode: import
+		source =
+				let
+				    DB = PostgreSQL.Database("127.0.0.1:5432", "nexusai", [Query="select g.edition as ""EditionId"", (item->>'product_type')::text as ""Class"" , (item->>'total_observations')::bigint as ""N"" , (item->>'total_failures')::bigint as ""F"" , (item->>'avg_power_kw')::double precision as ""Power"" , (item->>'avg_torque_nm')::double precision as ""Torque"" , (item->>'avg_air_temperature_c')::double precision as ""Air""  from bi.published_gold g cross join lateral jsonb_array_elements(g.payload->'data'->'product_type_summary') item where g.edition=1 and g.kind='batch' and g.is_synthetic"])
+				in
+				    DB
+

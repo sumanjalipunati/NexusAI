@@ -1,0 +1,74 @@
+table Equipment
+	lineageTag: 2c17ff0a-5368-4676-93a6-28d0d2407734
+
+	measure 'Machine observations' = SUM('Equipment'[N])
+		formatString: #,0
+		lineageTag: f317298a-d5c6-4266-9bc2-716e45013589
+
+	measure 'Machine failures' = SUM('Equipment'[F])
+		formatString: #,0
+		lineageTag: 5dabe9d1-18d2-46c4-84c3-3d541d2a9080
+
+	measure 'Machine failure rate' = DIVIDE([Machine failures], [Machine observations])
+		formatString: 0.00%
+		lineageTag: bf99db6b-7508-451b-8a3b-3ae16f2ed456
+
+	measure 'Machine power kW' = SELECTEDVALUE('Equipment'[Power])
+		formatString: 0.0000
+		lineageTag: 465c34c6-c2d6-404b-803f-3b33c2ef4912
+
+	measure 'Peak kW' = MAX('Equipment'[Peak])
+		formatString: 0.0000
+		lineageTag: 016ee0a8-4846-425b-802f-efe692051a90
+
+	column EditionId
+		dataType: int64
+		isHidden
+		lineageTag: a2f1d09d-b0b6-4a5a-b85e-0d5dce382558
+		summarizeBy: none
+		sourceColumn: EditionId
+
+	column Machine
+		dataType: string
+		lineageTag: e0699a68-ab7d-4c59-afb3-fdd18c42219a
+		summarizeBy: none
+		sourceColumn: Machine
+
+	column N
+		dataType: int64
+		lineageTag: 56847a1b-7fee-4f77-8fd3-f6548f0f805f
+		summarizeBy: none
+		sourceColumn: N
+
+	column F
+		dataType: int64
+		lineageTag: edf5598c-639c-4e59-84be-4e25ba939894
+		summarizeBy: none
+		sourceColumn: F
+
+	column Power
+		dataType: double
+		lineageTag: 7d872b8e-06a4-4dea-9076-45d800f06368
+		summarizeBy: none
+		sourceColumn: Power
+
+	column Torque
+		dataType: double
+		lineageTag: a083d3c5-c78f-47ab-aec6-0036bf6eadd9
+		summarizeBy: none
+		sourceColumn: Torque
+
+	column Peak
+		dataType: double
+		lineageTag: ed80a489-4e1f-47d7-ba9e-96f8bfcc7b4b
+		summarizeBy: none
+		sourceColumn: Peak
+
+	partition Equipment = m
+		mode: import
+		source =
+				let
+				    DB = PostgreSQL.Database("127.0.0.1:5432", "nexusai", [Query="select g.edition as ""EditionId"", (item->>'equipment_id')::text as ""Machine"" , (item->>'total_observations')::bigint as ""N"" , (item->>'failure_observations')::bigint as ""F"" , (item->>'avg_mechanical_power_kw')::double precision as ""Power"" , (item->>'avg_torque_nm')::double precision as ""Torque"" , (item->>'max_mechanical_power_kw')::double precision as ""Peak""  from bi.published_gold g cross join lateral jsonb_array_elements(g.payload->'data'->'streaming_equipment_summary') item where g.edition=1 and g.kind='simulation' and g.is_synthetic"])
+				in
+				    DB
+

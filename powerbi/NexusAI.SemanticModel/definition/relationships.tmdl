@@ -1,0 +1,24 @@
+relationship 6317877c-a9cf-5be4-9982-841e0b51792b
+	fromColumn: Batch.EditionId
+	toColumn: Release.EditionId
+
+relationship 7574fddc-27bd-59a0-94a7-6f9fa8a9c8f7
+	fromColumn: Products.EditionId
+	toColumn: Release.EditionId
+
+relationship 7cccb7f9-4ede-5e43-bb10-d05eb1db13bd
+	fromColumn: Categories.EditionId
+	toColumn: Release.EditionId
+
+relationship 9ccfb6ca-fcc2-58f1-8bec-d97001b772eb
+	fromColumn: Simulation.EditionId
+	toColumn: Release.EditionId
+
+relationship a3859379-4273-5cd9-9008-1497b3eb3ded
+	fromColumn: Equipment.EditionId
+	toColumn: Release.EditionId
+
+relationship 69941a6f-a2b5-5907-baa3-bfc3e5b20200
+	fromColumn: Quality.EditionId
+	toColumn: Release.EditionId
+

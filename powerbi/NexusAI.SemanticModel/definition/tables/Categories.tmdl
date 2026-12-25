@@ -1,0 +1,44 @@
+table Categories
+	lineageTag: f18fa8aa-99fd-4b93-824a-21a62cfe6dee
+
+	measure Occurrences = SUM('Categories'[Hits])
+		formatString: #,0
+		lineageTag: a4837071-a835-41b6-8abb-daffa219033d
+
+	measure 'Category rate' = IF(HASONEVALUE('Categories'[Code]), DIVIDE([Occurrences], MAX('Categories'[N])))
+		formatString: 0.00%
+		lineageTag: 1c98ef7f-b4c3-4f39-8114-caa851f717f5
+
+	column EditionId
+		dataType: int64
+		isHidden
+		lineageTag: 5dd06324-9ba9-403a-9e43-65a99409f8db
+		summarizeBy: none
+		sourceColumn: EditionId
+
+	column Code
+		dataType: string
+		lineageTag: 42134afe-5060-4b6e-b190-be2b0ef094e6
+		summarizeBy: none
+		sourceColumn: Code
+
+	column N
+		dataType: int64
+		lineageTag: d7bb0269-e2c7-491d-b699-d06fbfc9c6ab
+		summarizeBy: none
+		sourceColumn: N
+
+	column Hits
+		dataType: int64
+		lineageTag: 4f0fc887-74ad-45b2-afe0-82ec38e1d68a
+		summarizeBy: none
+		sourceColumn: Hits
+
+	partition Categories = m
+		mode: import
+		source =
+				let
+				    DB = PostgreSQL.Database("127.0.0.1:5432", "nexusai", [Query="select g.edition as ""EditionId"", (item->>'failure_category')::text as ""Code"" , (item->>'total_observations')::bigint as ""N"" , (item->>'failure_count')::bigint as ""Hits""  from bi.published_gold g cross join lateral jsonb_array_elements(g.payload->'data'->'failure_category_summary') item where g.edition=1 and g.kind='batch' and g.is_synthetic"])
+				in
+				    DB
+

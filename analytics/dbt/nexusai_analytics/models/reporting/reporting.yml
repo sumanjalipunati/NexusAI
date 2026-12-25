@@ -1,0 +1,74 @@
+version: 2
+models:
+  - name: mart_checked_gold
+    description: "Internal normalized WP6 outputs per publication, table and ordinal. Zero ordinal represents a verified empty array."
+    data_tests:
+      - unique_tuple:
+          arguments:
+            fields: [run_id, dataset, row_number]
+    columns:
+      - name: run_id
+        data_tests: [not_null]
+      - name: source_version
+        data_tests: [not_null]
+      - name: output_version
+        data_tests: [not_null]
+      - name: kind
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [batch, simulation]
+  - name: mart_equipment_kpis
+    description: "Operational synthetic batch. One row per registered source including zero-observation sources."
+    data_tests:
+      - unique_tuple:
+          arguments:
+            fields: [source_id]
+    columns:
+      - name: population
+        data_tests: [not_null]
+  - name: mart_product_performance
+    description: "Batch measurements per source and product type."
+    data_tests:
+      - unique_tuple:
+          arguments:
+            fields: [source_id, product_type]
+    columns:
+      - name: population
+        data_tests: [not_null]
+  - name: mart_tool_wear_analysis
+    description: "Exploratory synthetic wear bands per source. No maintenance limits."
+    data_tests:
+      - unique_tuple:
+          arguments:
+            fields: [source_id, wear_band]
+    columns:
+      - name: population
+        data_tests: [not_null]
+  - name: mart_failure_analysis
+    description: "One row per source and defined category. Counts flags independently of the overall label."
+    data_tests:
+      - unique_tuple:
+          arguments:
+            fields: [source_id, failure_code]
+    columns:
+      - name: population
+        data_tests: [not_null]
+  - name: mart_ingestion_health
+    description: "Operational attempts per source and UTC start date. Quality counters cover successful runs only."
+    data_tests:
+      - unique_tuple:
+          arguments:
+            fields: [source_id, run_start_date_utc]
+    columns:
+      - name: population
+        data_tests: [not_null]
+  - name: mart_streaming_performance
+    description: "One simulated equipment instance per UTC event day. Persisted PostgreSQL events only."
+    data_tests:
+      - unique_tuple:
+          arguments:
+            fields: [equipment_key, event_date_utc]
+    columns:
+      - name: population
+        data_tests: [not_null]

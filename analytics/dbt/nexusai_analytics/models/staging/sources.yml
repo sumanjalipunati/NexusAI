@@ -1,0 +1,107 @@
+version: 2
+
+sources:
+  - name: lakehouse_export
+    schema: lakehouse_export
+    tables:
+      - name: checked_gold
+        description: "Only attested WP6 outputs, including editions awaiting final promotion."
+        columns:
+          - name: run_id
+          - name: kind
+          - name: source_id
+          - name: source_version
+          - name: verified_at
+          - name: payload
+  - name: analytics
+    schema: analytics
+    tables:
+      - name: v_failure_summary
+        description: "Existing operational benchmark for independent batch reconciliation only."
+        columns:
+          - name: source_id
+          - name: total_observations
+          - name: machine_failures
+          - name: failure_rate_pct
+  - name: core
+    schema: core
+    tables:
+      - name: products
+        description: "One product per source and product ID."
+        columns:
+          - name: source_id
+          - name: product_id
+          - name: product_type
+      - name: equipment_observations
+        description: "One accepted synthetic observation per source and observation ID. Processing time is not event time."
+        columns:
+          - name: source_id
+          - name: observation_id
+          - name: product_id
+          - name: ingestion_run_id
+          - name: air_temperature_k
+          - name: process_temperature_k
+          - name: rotational_speed_rpm
+          - name: torque_nm
+          - name: tool_wear_min
+          - name: machine_failure
+          - name: tool_wear_failure
+          - name: heat_dissipation_failure
+          - name: power_failure
+          - name: overstrain_failure
+          - name: random_failure
+          - name: processed_at_utc
+  - name: metadata
+    schema: metadata
+    tables:
+      - name: data_sources
+        description: "One registered source. Only the synthetic AI4I source is currently approved."
+        columns:
+          - name: source_id
+          - name: source_name
+          - name: source_type
+          - name: is_active
+      - name: ingestion_runs
+        description: "One operational ingestion attempt, including failures and retries."
+        columns:
+          - name: run_id
+          - name: source_id
+          - name: status
+          - name: started_at
+          - name: completed_at
+          - name: records_read
+          - name: records_accepted
+          - name: records_rejected
+          - name: records_inserted
+  - name: streaming
+    schema: streaming
+    tables:
+      - name: equipment_events
+        description: "One persisted simulated business event. Excludes Kafka rejection counts and Delta simulation outputs."
+        columns:
+          - name: event_id
+          - name: simulation_run_id
+          - name: is_simulated
+          - name: source_system
+          - name: source_observation_id
+          - name: equipment_id
+          - name: product_id
+          - name: product_type
+          - name: event_time_utc
+          - name: produced_at_utc
+          - name: air_temperature_k
+          - name: process_temperature_k
+          - name: rotational_speed_rpm
+          - name: torque_nm
+          - name: tool_wear_min
+          - name: machine_failure
+          - name: tool_wear_failure
+          - name: heat_dissipation_failure
+          - name: power_failure
+          - name: overstrain_failure
+          - name: random_failure
+          - name: kafka_topic
+          - name: kafka_partition
+          - name: kafka_offset
+          - name: persisted_at_utc
+

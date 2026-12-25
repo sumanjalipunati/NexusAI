@@ -1,0 +1,76 @@
+table Release
+	lineageTag: 547d134c-a2f8-4ee8-832b-89d55448152e
+
+	measure 'Edition number' = MAX('Release'[EditionId])
+		formatString: #,0
+		lineageTag: 28bc7d8a-883e-4d01-8163-20d0810801af
+
+	column EditionId
+		dataType: int64
+		isHidden
+		lineageTag: 381e9355-2cc6-4ef3-b3a2-ebaa110a9c2e
+		summarizeBy: none
+		sourceColumn: EditionId
+
+	column BatchRun
+		dataType: string
+		lineageTag: 76c009c6-6774-46ad-9d74-7d86ebed46ec
+		summarizeBy: none
+		sourceColumn: BatchRun
+
+	column StreamRun
+		dataType: string
+		lineageTag: fe481ddd-5d9a-4970-9759-6709000bdbdc
+		summarizeBy: none
+		sourceColumn: StreamRun
+
+	column SilverVersion
+		dataType: int64
+		lineageTag: 74c2be3f-9186-416f-b08a-f08ec9d24e11
+		summarizeBy: none
+		sourceColumn: SilverVersion
+
+	column OutcomeVersion
+		dataType: int64
+		lineageTag: 2a9cefbd-9ea6-45b8-afc0-7d8b2fe256f1
+		summarizeBy: none
+		sourceColumn: OutcomeVersion
+
+	column Published
+		dataType: string
+		lineageTag: 219dfbab-e390-4464-9130-dfefb5873355
+		summarizeBy: none
+		sourceColumn: Published
+
+	column BatchSource
+		dataType: string
+		lineageTag: cc058790-34ad-4175-8a9b-b2fa9bad4884
+		summarizeBy: none
+		sourceColumn: BatchSource
+
+	column StreamSource
+		dataType: string
+		lineageTag: 08c56db7-9c95-4a86-8744-1ee7b6a91a7c
+		summarizeBy: none
+		sourceColumn: StreamSource
+
+	column BatchVersions
+		dataType: string
+		lineageTag: 4cc30826-3d77-4e3b-a14d-685c39d676dc
+		summarizeBy: none
+		sourceColumn: BatchVersions
+
+	column StreamVersions
+		dataType: string
+		lineageTag: 91a5e860-143c-442c-8d44-c5952cf6cacd
+		summarizeBy: none
+		sourceColumn: StreamVersions
+
+	partition Release = m
+		mode: import
+		source =
+				let
+				    DB = PostgreSQL.Database("127.0.0.1:5432", "nexusai", [Query="select b.edition as ""EditionId"", b.run_id::text as ""BatchRun"", s.run_id::text as ""StreamRun"", b.source_version as ""SilverVersion"", s.source_version as ""OutcomeVersion"", b.published_at::text as ""Published"", b.source_id::text as ""BatchSource"", s.source_id::text as ""StreamSource"", b.payload->>'outputs' as ""BatchVersions"", s.payload->>'outputs' as ""StreamVersions"" from bi.published_gold b join bi.published_gold s using(edition) where b.kind='batch' and s.kind='simulation' and b.edition=1 and b.is_synthetic and s.is_synthetic"])
+				in
+				    DB
+

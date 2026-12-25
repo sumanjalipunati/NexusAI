@@ -1,0 +1,81 @@
+# Read-only SQL cases run against compiled models without TEMP privileges.
+unit_tests:
+  - name: empty_wear_input
+    model: mart_tool_wear_analysis
+    given:
+      - input: ref('fct_equipment_observations')
+        rows: []
+    expect:
+      rows: []
+  - name: mixed_missing_and_unknown
+    model: mart_tool_wear_analysis
+    given:
+      - input: ref('fct_equipment_observations')
+        rows:
+          - {observation_key: a, machine_failure: null}
+          - {observation_key: b, machine_failure: true, tool_wear_band_min: '0-99', mechanical_power_kw: 2}
+          - {observation_key: c, machine_failure: false, tool_wear_band_min: '0-99'}
+    expect:
+      rows:
+        - {wear_band: Unknown, observations: 1, unknown_labels: 1, failure_rate_pct: null, avg_power_kw: null}
+        - {wear_band: '0-99', observations: 2, unknown_labels: 0, failure_rate_pct: 50, avg_power_kw: 2}
+  - name: measurement_limits_and_decimal_ties
+    model: int_equipment_measurements
+    given:
+      - input: ref('stg_core__equipment_observations')
+        rows:
+          - {observation_id: 1, air_temperature_k: 273.155, process_temperature_k: 273.145, torque_nm: 10, rotational_speed_rpm: 600, tool_wear_min: 0}
+          - {observation_id: 2, air_temperature_k: 273.15, process_temperature_k: 300, torque_nm: 0, rotational_speed_rpm: 500, tool_wear_min: 99}
+          - {observation_id: 3, tool_wear_min: 100}
+          - {observation_id: 4, tool_wear_min: 199}
+          - {observation_id: 5, tool_wear_min: 200}
+          - {observation_id: 6, tool_wear_min: null}
+          - {observation_id: 7, tool_wear_min: -1}
+    expect:
+      rows:
+        - {observation_id: 1, air_temperature_c: 0.01, process_temperature_c: -0.01, temperature_difference_k: -0.01, mechanical_power_kw: 0.6283, tool_wear_band_min: '0-99'}
+        - {observation_id: 2, air_temperature_c: 0, process_temperature_c: 26.85, temperature_difference_k: 26.85, mechanical_power_kw: 0, tool_wear_band_min: '0-99'}
+        - {observation_id: 3, tool_wear_band_min: '100-199'}
+        - {observation_id: 4, tool_wear_band_min: '100-199'}
+        - {observation_id: 5, tool_wear_band_min: '200+'}
+        - {observation_id: 6, tool_wear_band_min: null}
+        - {observation_id: 7, tool_wear_band_min: null}
+  - name: empty_and_incomplete_runs
+    model: int_ingestion_run_metrics
+    given:
+      - input: ref('stg_metadata__ingestion_runs')
+        rows:
+          - {status: SUCCESS, records_read: 0, records_accepted: 0, records_rejected: 0, records_inserted: 0}
+          - {status: SUCCESS, records_read: 32, records_accepted: 1, records_rejected: 31, records_inserted: 0}
+          - {status: FAILED, records_read: 10, records_accepted: 6, records_rejected: 1, records_inserted: 0}
+          - {status: RUNNING, started_at: '2026-01-01 00:00:00+00'}
+          - {status: SUCCESS, records_read: 3, records_accepted: 2, records_rejected: 1, records_inserted: 2, started_at: '2026-01-01 00:00:00+00', completed_at: '2026-01-01 00:00:02.500+00'}
+    expect:
+      rows:
+        - {status: SUCCESS, records_skipped: 0, acceptance_rate_pct: null, rejection_rate_pct: null, duration_seconds: null}
+        - {status: SUCCESS, records_skipped: 1, acceptance_rate_pct: 3.13, rejection_rate_pct: 96.88, duration_seconds: null}
+        - {status: FAILED, records_skipped: null, acceptance_rate_pct: null, rejection_rate_pct: null, duration_seconds: null}
+        - {status: RUNNING, records_skipped: null, acceptance_rate_pct: null, rejection_rate_pct: null, duration_seconds: null}
+        - {status: SUCCESS, records_skipped: 0, acceptance_rate_pct: 66.67, rejection_rate_pct: 33.33, duration_seconds: 2.5}
+  - name: preserve_overlapping_and_disagreeing_labels
+    model: int_equipment_failure_flags
+    given:
+      - input: ref('stg_core__equipment_observations')
+        rows:
+          - {machine_failure: true, tool_wear_failure: true, heat_dissipation_failure: true, power_failure: true, overstrain_failure: true, random_failure: true}
+          - {machine_failure: false, tool_wear_failure: true, heat_dissipation_failure: false, power_failure: false, overstrain_failure: false, random_failure: false}
+          - {machine_failure: true, tool_wear_failure: false, heat_dissipation_failure: false, power_failure: false, overstrain_failure: false, random_failure: false}
+    expect:
+      rows:
+        - {category_count: 5, has_multiple_categories: true, failure_without_category: false, category_without_failure: false}
+        - {category_count: 1, has_multiple_categories: false, failure_without_category: false, category_without_failure: true}
+        - {category_count: 0, has_multiple_categories: false, failure_without_category: true, category_without_failure: false}
+  - name: elapsed_seconds_across_midnight
+    model: int_streaming_event_metrics
+    given:
+      - input: ref('stg_streaming__equipment_events')
+        rows:
+          - {event_time_utc: '2026-01-01 23:59:59.750+00', produced_at_utc: '2026-01-02 00:00:00+00', persisted_at_utc: '2026-01-02 00:00:01.125+00'}
+    expect:
+      rows:
+        - {event_to_production_seconds: 0.25, production_to_storage_seconds: 1.125, event_to_storage_seconds: 1.375}

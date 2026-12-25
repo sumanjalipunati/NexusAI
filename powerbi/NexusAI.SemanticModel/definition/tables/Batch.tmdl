@@ -1,0 +1,82 @@
+table Batch
+	lineageTag: 0bbf4a32-47f9-4bca-9c6e-555018fbc487
+
+	measure 'Batch observations' = SUM('Batch'[N])
+		formatString: #,0
+		lineageTag: 7244cc77-790e-4aab-832c-8de10a326a4f
+
+	measure 'Batch failures' = SUM('Batch'[F])
+		formatString: #,0
+		lineageTag: 64266fb6-eb86-404f-9dc0-b8a70c8d6952
+
+	measure 'Batch failure rate' = DIVIDE([Batch failures], [Batch observations])
+		formatString: 0.00%
+		lineageTag: ceec18c9-ad78-41e2-947d-5cb562c477e9
+
+	measure 'Batch power kW' = SELECTEDVALUE('Batch'[Power])
+		formatString: 0.00
+		lineageTag: ba174cf5-fc89-48dc-902e-297adc0a17ee
+
+	measure 'Air °C' = MAX('Batch'[Air])
+		formatString: 0.00
+		lineageTag: d840c5e1-97c4-479e-b6fa-57fdcd940cc6
+
+	measure 'Process °C' = MAX('Batch'[Process])
+		formatString: 0.00
+		lineageTag: 95b6ba4c-333c-4480-b164-031999564273
+
+	measure 'Torque Nm' = MAX('Batch'[Torque])
+		formatString: 0.00
+		lineageTag: b534f15d-55a7-4c36-8ca6-f282aa7c7f7b
+
+	column EditionId
+		dataType: int64
+		isHidden
+		lineageTag: fd76b89a-defd-497e-9b3f-9eddf1336290
+		summarizeBy: none
+		sourceColumn: EditionId
+
+	column N
+		dataType: int64
+		lineageTag: f000c22c-31ec-4d04-b3a0-d7ea7f52854e
+		summarizeBy: none
+		sourceColumn: N
+
+	column F
+		dataType: int64
+		lineageTag: 559fa2c7-9adc-4f2a-8335-c5bd8d0bae7c
+		summarizeBy: none
+		sourceColumn: F
+
+	column Power
+		dataType: double
+		lineageTag: d6fc1793-debc-4f86-9232-41f9b260d324
+		summarizeBy: none
+		sourceColumn: Power
+
+	column Air
+		dataType: double
+		lineageTag: f10d4d46-5d11-458d-8d02-649955048a68
+		summarizeBy: none
+		sourceColumn: Air
+
+	column Process
+		dataType: double
+		lineageTag: 0e1e8996-a941-4be5-92a2-b38854fabfe0
+		summarizeBy: none
+		sourceColumn: Process
+
+	column Torque
+		dataType: double
+		lineageTag: f941cda9-49cc-49f9-b7e6-f29b85721103
+		summarizeBy: none
+		sourceColumn: Torque
+
+	partition Batch = m
+		mode: import
+		source =
+				let
+				    DB = PostgreSQL.Database("127.0.0.1:5432", "nexusai", [Query="select g.edition as ""EditionId"", (item->>'total_observations')::bigint as ""N"" , (item->>'total_failures')::bigint as ""F"" , (item->>'avg_power_kw')::double precision as ""Power"" , (item->>'avg_air_temperature_c')::double precision as ""Air"" , (item->>'avg_process_temperature_c')::double precision as ""Process"" , (item->>'avg_torque_nm')::double precision as ""Torque""  from bi.published_gold g cross join lateral jsonb_array_elements(g.payload->'data'->'equipment_kpis') item where g.edition=1 and g.kind='batch' and g.is_synthetic"])
+				in
+				    DB
+

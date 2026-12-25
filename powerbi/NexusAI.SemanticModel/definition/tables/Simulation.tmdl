@@ -1,0 +1,62 @@
+table Simulation
+	lineageTag: c2b395c0-ef25-4f64-a129-b1c57f5ddba7
+
+	measure 'Simulated observations' = SUM('Simulation'[N])
+		formatString: #,0
+		lineageTag: f763f4aa-7ee7-4154-9928-52e85720dbf3
+
+	measure 'Simulated failures' = SUM('Simulation'[F])
+		formatString: #,0
+		lineageTag: 42071f1c-f952-4ef4-89be-8e94dce215b6
+
+	measure 'Simulated failure rate' = DIVIDE([Simulated failures], [Simulated observations])
+		formatString: 0.00%
+		lineageTag: 9abda2f5-ccdc-43b7-b5ac-cd3a8ec9fd6d
+
+	measure 'Simulated power kW' = SELECTEDVALUE('Simulation'[Power])
+		formatString: 0.0000
+		lineageTag: 321683e5-8c68-488e-a5e4-5ff25149af69
+
+	measure 'Equipment count' = MAX('Simulation'[Machines])
+		formatString: #,0
+		lineageTag: f28e332d-39f7-45c1-aa39-9108085e8f63
+
+	column EditionId
+		dataType: int64
+		isHidden
+		lineageTag: f99f7dd3-d55b-45b2-af5f-508280f0ba0d
+		summarizeBy: none
+		sourceColumn: EditionId
+
+	column N
+		dataType: int64
+		lineageTag: e0f6325a-2548-4605-b59e-979447d1ae9d
+		summarizeBy: none
+		sourceColumn: N
+
+	column F
+		dataType: int64
+		lineageTag: 0cc03684-d34e-4890-b1a1-9ebfb463ff2f
+		summarizeBy: none
+		sourceColumn: F
+
+	column Machines
+		dataType: int64
+		lineageTag: 96333dde-35c4-4b09-bf78-677df831df3b
+		summarizeBy: none
+		sourceColumn: Machines
+
+	column Power
+		dataType: double
+		lineageTag: 6c99d41d-d3e6-4176-aae2-91edbd3146ea
+		summarizeBy: none
+		sourceColumn: Power
+
+	partition Simulation = m
+		mode: import
+		source =
+				let
+				    DB = PostgreSQL.Database("127.0.0.1:5432", "nexusai", [Query="select g.edition as ""EditionId"", (item->>'total_observations')::bigint as ""N"" , (item->>'failure_observations')::bigint as ""F"" , (item->>'equipment_count')::bigint as ""Machines"" , (item->>'avg_mechanical_power_kw')::double precision as ""Power""  from bi.published_gold g cross join lateral jsonb_array_elements(g.payload->'data'->'streaming_equipment_kpis') item where g.edition=1 and g.kind='simulation' and g.is_synthetic"])
+				in
+				    DB
+

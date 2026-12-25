@@ -1,0 +1,143 @@
+version: 2
+models:
+  - name: int_equipment_measurements
+    description: "One synthetic operational batch observation, identified within source."
+    data_tests:
+      - projection_matches:
+          arguments:
+            original: ref('stg_core__equipment_observations')
+            fields: [source_id, observation_id, product_id, ingestion_run_id, air_temperature_k, process_temperature_k, rotational_speed_rpm, torque_nm, tool_wear_min, machine_failure, tool_wear_failure, heat_dissipation_failure, power_failure, overstrain_failure, random_failure, processed_at_utc, population, is_synthetic]
+      - unique_tuple:
+          arguments:
+            fields: [source_id, observation_id]
+    columns:
+      - name: air_temperature_c
+        description: "Ambient temperature in degrees Celsius. Air K minus 273.15, rounded to 2 decimals."
+        data_tests:
+          - not_null
+      - name: process_temperature_c
+        description: "Operating temperature in degrees Celsius. Process K minus 273.15, rounded to 2 decimals."
+        data_tests:
+          - not_null
+      - name: temperature_difference_k
+        description: "Thermal gap in K. Process K minus air K before rounding to 2 decimals."
+        data_tests:
+          - not_null
+      - name: mechanical_power_kw
+        description: "Estimated mechanical power in kW. Torque Nm times 2 pi times rpm divided by 60000, rounded to 4 decimals."
+        data_tests:
+          - not_null
+      - name: tool_wear_band_min
+        description: "Exploratory wear groups in minutes, split at 100 and 200. No industrial significance."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['0-99', '100-199', '200+']
+  - name: int_equipment_failure_flags
+    description: "One operational observation, retaining the original failure label."
+    data_tests:
+      - projection_matches:
+          arguments:
+            original: ref('stg_core__equipment_observations')
+            fields: [source_id, observation_id, product_id, ingestion_run_id, air_temperature_k, process_temperature_k, rotational_speed_rpm, torque_nm, tool_wear_min, machine_failure, tool_wear_failure, heat_dissipation_failure, power_failure, overstrain_failure, random_failure, processed_at_utc, population, is_synthetic]
+      - unique_tuple:
+          arguments:
+            fields: [source_id, observation_id]
+    columns:
+      - name: category_count
+        description: "Number of true category flags per observation, from zero to five."
+        data_tests:
+          - not_null
+      - name: has_multiple_categories
+        description: "More than one true category, for overlap analysis."
+        data_tests:
+          - not_null
+      - name: failure_without_category
+        description: "Machine failure is true with zero categories, for investigation."
+        data_tests:
+          - not_null
+      - name: category_without_failure
+        description: "Machine failure is false with at least one category, for investigation."
+        data_tests:
+          - not_null
+  - name: int_observation_failure_categories
+    description: "One true category per source observation, even if the machine failure flag is false."
+    data_tests:
+      - unique_tuple:
+          arguments:
+            fields: [source_id, observation_id, failure_category]
+    columns:
+      - name: failure_category
+        description: "One code per true flag. Counts occurrences rather than failed observations."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [TWF, HDF, PWF, OSF, RNF]
+  - name: int_ingestion_run_metrics
+    description: "One ingestion attempt. Incomplete outcomes do not contribute quality percentages."
+    data_tests:
+      - projection_matches:
+          arguments:
+            original: ref('stg_metadata__ingestion_runs')
+            fields: [run_id, source_id, status, started_at, completed_at, records_read, records_accepted, records_rejected, records_inserted, population]
+      - unique_tuple:
+          arguments:
+            fields: [run_id]
+    columns:
+      - name: duration_seconds
+        description: "Elapsed seconds from start to completion. Null until completed."
+      - name: records_skipped
+        description: "Successful accepted rows minus inserted rows, measuring repeat loads."
+      - name: acceptance_rate_pct
+        description: "Accepted divided by read times 100 for successful nonempty runs. Two decimal places."
+      - name: rejection_rate_pct
+        description: "Rejected divided by read times 100 for successful nonempty runs. Two decimal places."
+  - name: int_streaming_event_metrics
+    description: "One persisted simulated PostgreSQL event with Kafka identity."
+    data_tests:
+      - projection_matches:
+          arguments:
+            original: ref('stg_streaming__equipment_events')
+            fields: [event_id, simulation_run_id, is_simulated, source_system, source_observation_id, equipment_id, product_id, product_type, event_time_utc, produced_at_utc, air_temperature_k, process_temperature_k, rotational_speed_rpm, torque_nm, tool_wear_min, machine_failure, tool_wear_failure, heat_dissipation_failure, power_failure, overstrain_failure, random_failure, kafka_topic, kafka_partition, kafka_offset, persisted_at_utc, population, is_synthetic]
+      - unique_tuple:
+          arguments:
+            fields: [event_id]
+    columns:
+      - name: air_temperature_c
+        description: "Ambient temperature in degrees Celsius. Air K minus 273.15, rounded to 2 decimals."
+        data_tests:
+          - not_null
+      - name: process_temperature_c
+        description: "Operating temperature in degrees Celsius. Process K minus 273.15, rounded to 2 decimals."
+        data_tests:
+          - not_null
+      - name: temperature_difference_k
+        description: "Thermal gap in K. Process K minus air K before rounding to 2 decimals."
+        data_tests:
+          - not_null
+      - name: mechanical_power_kw
+        description: "Estimated mechanical power in kW. Torque Nm times 2 pi times rpm divided by 60000, rounded to 4 decimals."
+        data_tests:
+          - not_null
+      - name: tool_wear_band_min
+        description: "Exploratory wear groups in minutes, split at 100 and 200. No industrial significance."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['0-99', '100-199', '200+']
+      - name: event_to_production_seconds
+        description: "Seconds from simulated event time to production."
+        data_tests:
+          - not_null
+      - name: production_to_storage_seconds
+        description: "Seconds between production and database persistence, including any backlog."
+        data_tests:
+          - not_null
+      - name: event_to_storage_seconds
+        description: "Seconds from event time to database persistence."
+        data_tests:
+          - not_null
+

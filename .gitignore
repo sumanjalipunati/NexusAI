@@ -1,11 +1,19 @@
 # Python environment and cache
 .venv/
+.venv-dbt/
+analytics/dbt/**/target/
+analytics/dbt/**/logs/
+analytics/dbt/**/dbt_packages/
+analytics/dbt/**/.user.yml
 __pycache__/
 *.pyc
 .pytest_cache/
 
 # Environment configuration and credentials
 .env
+.env.wp7
+powerbi/**/.pbi/
+powerbi/**/*.abf
 simple_auth_manager_passwords.json*
 
 # Generated datasets and reports

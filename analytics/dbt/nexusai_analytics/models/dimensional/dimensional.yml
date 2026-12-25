@@ -1,0 +1,166 @@
+version: 2
+models:
+  - name: dim_data_source
+    description: "One current operational source per registry ID."
+    columns:
+      - name: source_id
+        data_tests:
+          - not_null
+          - unique
+  - name: dim_product
+    description: "One current synthetic product within its source."
+    data_tests:
+      - unique_tuple:
+          arguments:
+            fields: [source_id, product_id]
+    columns:
+      - name: product_key
+        data_tests:
+          - not_null
+          - unique
+      - name: source_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_data_source')
+                field: source_id
+      - name: product_id
+        data_tests:
+          - not_null
+  - name: dim_equipment
+    description: "One simulated equipment identity per source system and simulation run."
+    data_tests:
+      - unique_tuple:
+          arguments:
+            fields: [source_system, simulation_run_id, equipment_id]
+    columns:
+      - name: equipment_key
+        data_tests:
+          - not_null
+          - unique
+      - name: source_system
+        data_tests:
+          - not_null
+      - name: simulation_run_id
+        data_tests:
+          - not_null
+      - name: equipment_id
+        data_tests:
+          - not_null
+  - name: dim_failure_type
+    description: "One AI4I failure category per code, including unused categories."
+    columns:
+      - name: failure_code
+        data_tests:
+          - not_null
+          - unique
+  - name: dim_date
+    description: "One calendar day across complete UTC years of run starts and simulated events."
+    columns:
+      - name: calendar_date
+        data_tests:
+          - not_null
+          - unique
+  - name: fct_equipment_observations
+    description: "One accepted operational observation per source. Only processing time exists."
+    data_tests:
+      - unique_tuple:
+          arguments:
+            fields: [source_id, observation_id]
+    columns:
+      - name: observation_key
+        data_tests:
+          - not_null
+          - unique
+      - name: source_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_data_source')
+                field: source_id
+      - name: observation_id
+        data_tests:
+          - not_null
+      - name: product_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+  - name: fct_ingestion_runs
+    description: "One operational load attempt including failed executions and retries."
+    columns:
+      - name: run_id
+        data_tests:
+          - not_null
+          - unique
+      - name: source_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_data_source')
+                field: source_id
+      - name: run_start_date_utc
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: calendar_date
+  - name: fct_streaming_events
+    description: "One simulated business event, preserving Kafka position and simulation lineage."
+    data_tests:
+      - unique_tuple:
+          arguments:
+            fields: [simulation_run_id, source_observation_id]
+    columns:
+      - name: event_id
+        data_tests:
+          - not_null
+          - unique
+      - name: simulation_run_id
+        data_tests:
+          - not_null
+      - name: source_observation_id
+        data_tests:
+          - not_null
+      - name: equipment_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_equipment')
+                field: equipment_key
+      - name: event_date_utc
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: calendar_date
+  - name: bridge_observation_failures
+    description: "One occurrence for each true failure flag, including category-only labels."
+    data_tests:
+      - unique_tuple:
+          arguments:
+            fields: [observation_key, failure_code]
+    columns:
+      - name: observation_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_equipment_observations')
+                field: observation_key
+      - name: failure_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_failure_type')
+                field: failure_code
+

@@ -1,0 +1,363 @@
+version: 2
+
+models:
+  - name: stg_metadata__data_sources
+    description: "One registered source. Only the synthetic AI4I source is currently approved."
+    data_tests:
+      - projection_matches:
+          arguments:
+            original: source('metadata', 'data_sources')
+            fields: [source_id, source_name, source_type, is_active]
+    columns:
+      - name: source_id
+        description: "Registry key. Scope product and observation identifiers by this value."
+        data_tests:
+          - not_null
+          - unique
+      - name: source_name
+        description: "Registered source label for audit and provenance."
+        data_tests:
+          - not_null
+          - unique
+          - accepted_values:
+              arguments:
+                values: [uci_ai4i_2020]
+      - name: source_type
+        description: "Input transport or file format."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [CSV]
+      - name: is_active
+        description: "Whether the source is enabled for ingestion."
+        data_tests:
+          - not_null
+      - name: population
+        description: "Source population used to prevent mixing operational and simulated records."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [operational_ingestion_metadata]
+  - name: stg_metadata__ingestion_runs
+    description: "One operational ingestion attempt, including failures and retries."
+    data_tests:
+      - projection_matches:
+          arguments:
+            original: source('metadata', 'ingestion_runs')
+            fields: [run_id, source_id, status, started_at, completed_at, records_read, records_accepted, records_rejected, records_inserted]
+    columns:
+      - name: run_id
+        description: "Identifier of one ingestion attempt."
+        data_tests:
+          - not_null
+          - unique
+      - name: source_id
+        description: "Registry key. Scope product and observation identifiers by this value."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_metadata__data_sources')
+                field: source_id
+      - name: status
+        description: "Outcome of the attempt. Only successful runs must balance all records."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [RUNNING, SUCCESS, FAILED]
+      - name: started_at
+        description: "Start of the ingestion attempt."
+        data_tests:
+          - not_null
+      - name: completed_at
+        description: "Nullable while the run is in progress."
+      - name: records_read
+        description: "Rows read during this attempt, including repeated loads."
+        data_tests:
+          - not_null
+      - name: records_accepted
+        description: "Input rows passing validation, including rows already stored."
+        data_tests:
+          - not_null
+      - name: records_rejected
+        description: "Rows rejected by validation during this attempt."
+        data_tests:
+          - not_null
+      - name: records_inserted
+        description: "Newly persisted rows, excluding previously stored observations."
+        data_tests:
+          - not_null
+      - name: population
+        description: "Source population used to prevent mixing operational and simulated records."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [operational_ingestion_metadata]
+  - name: stg_core__products
+    description: "One product per source and product ID."
+    data_tests:
+      - projection_matches:
+          arguments:
+            original: source('core', 'products')
+            fields: [source_id, product_id, product_type]
+      - unique_tuple:
+          arguments:
+            fields: [source_id, product_id]
+    columns:
+      - name: source_id
+        description: "Registry key. Scope product and observation identifiers by this value."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_metadata__data_sources')
+                field: source_id
+      - name: product_id
+        description: "Product identifier within the originating source."
+        data_tests:
+          - not_null
+      - name: product_type
+        description: "AI4I product class L, M or H."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [L, M, H]
+      - name: population
+        description: "Source population used to prevent mixing operational and simulated records."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [synthetic_postgresql_batch]
+      - name: is_synthetic
+        description: "Explicit label for synthetic readings."
+        data_tests:
+          - not_null
+  - name: stg_core__equipment_observations
+    description: "One accepted synthetic observation per source and observation ID. Processing time is not event time."
+    data_tests:
+      - projection_matches:
+          arguments:
+            original: source('core', 'equipment_observations')
+            fields: [source_id, observation_id, product_id, ingestion_run_id, air_temperature_k, process_temperature_k, rotational_speed_rpm, torque_nm, tool_wear_min, machine_failure, tool_wear_failure, heat_dissipation_failure, power_failure, overstrain_failure, random_failure, processed_at_utc]
+      - unique_tuple:
+          arguments:
+            fields: [source_id, observation_id]
+    columns:
+      - name: source_id
+        description: "Registry key. Scope product and observation identifiers by this value."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_metadata__data_sources')
+                field: source_id
+      - name: observation_id
+        description: "Observation identifier within the originating source."
+        data_tests:
+          - not_null
+      - name: product_id
+        description: "Product identifier within the originating source."
+        data_tests:
+          - not_null
+      - name: ingestion_run_id
+        description: "Successful operational load responsible for this row."
+        data_tests:
+          - not_null
+      - name: air_temperature_k
+        description: "Ambient air temperature in kelvin."
+        data_tests:
+          - not_null
+      - name: process_temperature_k
+        description: "Process temperature in kelvin."
+        data_tests:
+          - not_null
+      - name: rotational_speed_rpm
+        description: "Rotational speed in revolutions per minute."
+        data_tests:
+          - not_null
+      - name: torque_nm
+        description: "Mechanical torque in newton metres."
+        data_tests:
+          - not_null
+      - name: tool_wear_min
+        description: "Accumulated tool wear in minutes."
+        data_tests:
+          - not_null
+      - name: machine_failure
+        description: "Authoritative failure flag, independent of the category indicators."
+        data_tests:
+          - not_null
+      - name: tool_wear_failure
+        description: "Independent tool wear failure indicator. Multiple categories may occur together."
+        data_tests:
+          - not_null
+      - name: heat_dissipation_failure
+        description: "Independent heat dissipation failure indicator. Multiple categories may occur together."
+        data_tests:
+          - not_null
+      - name: power_failure
+        description: "Independent power failure indicator. Multiple categories may occur together."
+        data_tests:
+          - not_null
+      - name: overstrain_failure
+        description: "Independent overstrain failure indicator. Multiple categories may occur together."
+        data_tests:
+          - not_null
+      - name: random_failure
+        description: "Independent random failure indicator. Multiple categories may occur together."
+        data_tests:
+          - not_null
+      - name: processed_at_utc
+        description: "UTC processing time. Never interpret this as measurement time."
+        data_tests:
+          - not_null
+      - name: population
+        description: "Source population used to prevent mixing operational and simulated records."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [synthetic_postgresql_batch]
+      - name: is_synthetic
+        description: "Explicit label for synthetic readings."
+        data_tests:
+          - not_null
+  - name: stg_streaming__equipment_events
+    description: "One persisted simulated business event. Excludes Kafka rejection counts and Delta simulation outputs."
+    data_tests:
+      - projection_matches:
+          arguments:
+            original: source('streaming', 'equipment_events')
+            fields: [event_id, simulation_run_id, is_simulated, source_system, source_observation_id, equipment_id, product_id, product_type, event_time_utc, produced_at_utc, air_temperature_k, process_temperature_k, rotational_speed_rpm, torque_nm, tool_wear_min, machine_failure, tool_wear_failure, heat_dissipation_failure, power_failure, overstrain_failure, random_failure, kafka_topic, kafka_partition, kafka_offset, persisted_at_utc]
+      - unique_tuple:
+          arguments:
+            fields: [simulation_run_id, source_observation_id]
+      - unique_tuple:
+          arguments:
+            fields: [kafka_topic, kafka_partition, kafka_offset]
+    columns:
+      - name: event_id
+        description: "Unique persisted business event."
+        data_tests:
+          - not_null
+          - unique
+      - name: simulation_run_id
+        description: "Simulator execution that produced the event."
+        data_tests:
+          - not_null
+      - name: is_simulated
+        description: "Original simulation indicator."
+        data_tests:
+          - not_null
+      - name: source_system
+        description: "Source label supplied by the simulator."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [uci_ai4i_2020]
+      - name: source_observation_id
+        description: "Input identity scoped by simulation run."
+        data_tests:
+          - not_null
+      - name: equipment_id
+        description: "Equipment identity assigned by the simulator."
+        data_tests:
+          - not_null
+      - name: product_id
+        description: "Product identifier within the originating source."
+        data_tests:
+          - not_null
+      - name: product_type
+        description: "AI4I product class L, M or H."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [L, M, H]
+      - name: event_time_utc
+        description: "Simulated measurement time in UTC."
+        data_tests:
+          - not_null
+      - name: produced_at_utc
+        description: "UTC event creation time."
+        data_tests:
+          - not_null
+      - name: air_temperature_k
+        description: "Ambient air temperature in kelvin."
+        data_tests:
+          - not_null
+      - name: process_temperature_k
+        description: "Process temperature in kelvin."
+        data_tests:
+          - not_null
+      - name: rotational_speed_rpm
+        description: "Rotational speed in revolutions per minute."
+        data_tests:
+          - not_null
+      - name: torque_nm
+        description: "Mechanical torque in newton metres."
+        data_tests:
+          - not_null
+      - name: tool_wear_min
+        description: "Accumulated tool wear in minutes."
+        data_tests:
+          - not_null
+      - name: machine_failure
+        description: "Authoritative failure flag, independent of the category indicators."
+        data_tests:
+          - not_null
+      - name: tool_wear_failure
+        description: "Independent tool wear failure indicator. Multiple categories may occur together."
+        data_tests:
+          - not_null
+      - name: heat_dissipation_failure
+        description: "Independent heat dissipation failure indicator. Multiple categories may occur together."
+        data_tests:
+          - not_null
+      - name: power_failure
+        description: "Independent power failure indicator. Multiple categories may occur together."
+        data_tests:
+          - not_null
+      - name: overstrain_failure
+        description: "Independent overstrain failure indicator. Multiple categories may occur together."
+        data_tests:
+          - not_null
+      - name: random_failure
+        description: "Independent random failure indicator. Multiple categories may occur together."
+        data_tests:
+          - not_null
+      - name: kafka_topic
+        description: "Topic holding the source message."
+        data_tests:
+          - not_null
+      - name: kafka_partition
+        description: "Partition within the source topic."
+        data_tests:
+          - not_null
+      - name: kafka_offset
+        description: "Position within the topic partition."
+        data_tests:
+          - not_null
+      - name: persisted_at_utc
+        description: "UTC event persistence time."
+        data_tests:
+          - not_null
+      - name: population
+        description: "Source population used to prevent mixing operational and simulated records."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [synthetic_postgresql_streaming]
+      - name: is_synthetic
+        description: "Explicit label for synthetic readings."
+        data_tests:
+          - not_null
+
