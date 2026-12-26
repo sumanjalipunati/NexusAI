@@ -1,0 +1,272 @@
+[
+  {
+    "question": "What was the edition 1 batch failure rate?",
+    "source": "docs/reporting-definitions.md",
+    "anchor": "The edition 1 batch failure rate is 3.29%. Power BI divides 36"
+  },
+  {
+    "question": "What proportion failed in the operational reference?",
+    "source": "docs/reporting-definitions.md",
+    "anchor": "The operational reference failure rate is 3.39% (339 failures "
+  },
+  {
+    "question": "How many messages did the edition 1 simulation reject?",
+    "source": "docs/reporting-definitions.md",
+    "anchor": "The edition 1 simulation processed 43 messages. It accepted 33"
+  },
+  {
+    "question": "How is shaft power in kW calculated?",
+    "source": "docs/reporting-definitions.md",
+    "anchor": "Mechanical power in kW is calculated as torque in N\u00b7m \u00d7 2\u03c0 \u00d7 r"
+  },
+  {
+    "question": "Does AI4I have measurement timestamps?",
+    "source": "README.md",
+    "anchor": "All inputs are synthetic or simulated. AI4I has no measurement"
+  },
+  {
+    "question": "When does the business DAG execute each day?",
+    "source": "README.md",
+    "anchor": "The business DAG is configured for daily execution at 06:00 UT"
+  },
+  {
+    "question": "What was the Kafka container memory snapshot after benchmarking?",
+    "source": "README.md",
+    "anchor": "Post-benchmark container memory snapshot:  - Kafka: 380.3 MiB "
+  },
+  {
+    "question": "What happens to the report if publication fails?",
+    "source": "README.md",
+    "anchor": "If publication fails, the report stays on its previously revie"
+  },
+  {
+    "question": "Which file opens the project in Power BI Desktop?",
+    "source": "powerbi/README.md",
+    "anchor": "Open [NexusAI.pbip](NexusAI.pbip) in Power BI Desktop or open "
+  },
+  {
+    "question": "Which account connects the BI report to PostgreSQL?",
+    "source": "powerbi/README.md",
+    "anchor": "Use database authentication for 127.0.0.1:5432, database nexus"
+  },
+  {
+    "question": "How do seven separate imports stay consistent?",
+    "source": "powerbi/README.md",
+    "anchor": "Every query requests edition 1. This keeps seven separate impo"
+  },
+  {
+    "question": "Which page compares L/M/H volume and class rates?",
+    "source": "powerbi/README.md",
+    "anchor": "| Product performance | Compare L/M/H volume, failures, class "
+  },
+  {
+    "question": "What denominator does Failure patterns use?",
+    "source": "powerbi/README.md",
+    "anchor": "| Failure patterns | Codes overlap. The denominator is all bat"
+  },
+  {
+    "question": "Where can I see publishing version and run IDs?",
+    "source": "powerbi/README.md",
+    "anchor": "| Quality and lineage | Simulated message outcomes, publishing"
+  },
+  {
+    "question": "Are simulated equipment readings a live feed?",
+    "source": "powerbi/README.md",
+    "anchor": "| Equipment simulation | Accepted simulated readings by equipm"
+  },
+  {
+    "question": "How are Release and the six Gold tables related?",
+    "source": "powerbi/README.md",
+    "anchor": "The [Desktop TMDL model](NexusAI.SemanticModel/definition/mode"
+  },
+  {
+    "question": "Why do DAX rates use DIVIDE?",
+    "source": "powerbi/README.md",
+    "anchor": "DAX observations and failures sum stored N and F, and rates us"
+  },
+  {
+    "question": "What does verify_report.py check?",
+    "source": "powerbi/README.md",
+    "anchor": "verify_report.py checks PBIR bindings and runs the native SQL "
+  },
+  {
+    "question": "What can block Desktop at Evaluating?",
+    "source": "powerbi/README.md",
+    "anchor": "1. If Load stays at Evaluating, check for a hidden modal. Reso"
+  },
+  {
+    "question": "What grain does mart_equipment_kpis use?",
+    "source": "docs/wp7-handbook.md",
+    "anchor": "| mart_equipment_kpis | Registered source | How many observati"
+  },
+  {
+    "question": "Which mart compares product classes by source?",
+    "source": "docs/wp7-handbook.md",
+    "anchor": "| mart_product_performance | Source \u00d7 product class | Compare "
+  },
+  {
+    "question": "Which mart groups tool wear into exploratory bands?",
+    "source": "docs/wp7-handbook.md",
+    "anchor": "| mart_tool_wear_analysis | Source \u00d7 exploratory wear band | C"
+  },
+  {
+    "question": "How does mart_failure_analysis handle five codes?",
+    "source": "docs/wp7-handbook.md",
+    "anchor": "| mart_failure_analysis | Source \u00d7 failure code | How frequent"
+  },
+  {
+    "question": "Which mart tracks successful and failed ingestion attempts?",
+    "source": "docs/wp7-handbook.md",
+    "anchor": "| mart_ingestion_health | Source \u00d7 UTC run start date | How ma"
+  },
+  {
+    "question": "What is the grain of mart_streaming_performance?",
+    "source": "docs/wp7-handbook.md",
+    "anchor": "| mart_streaming_performance | Scoped simulated equipment \u00d7 UT"
+  },
+  {
+    "question": "What serializes competing publication promotions?",
+    "source": "docs/wp7-handbook.md",
+    "anchor": "A security-definer promotion routine has a fixed search path a"
+  },
+  {
+    "question": "How do we handle a missing WP6 manifest?",
+    "source": "docs/wp7-handbook.md",
+    "anchor": "| Missing or ambiguous WP6 manifest, missing historical files "
+  },
+  {
+    "question": "How do we recover an interrupted candidate transaction?",
+    "source": "docs/wp7-handbook.md",
+    "anchor": "| Interrupted candidate transaction | Roll back. Restart the l"
+  },
+  {
+    "question": "What if attestation was interrupted after candidate commit?",
+    "source": "docs/wp7-handbook.md",
+    "anchor": "| Committed candidate, interrupted attestation | Reinsert safe"
+  },
+  {
+    "question": "What happens after a dbt failure following attestation?",
+    "source": "docs/wp7-handbook.md",
+    "anchor": "| dbt failure after attestation | Existing BI edition remains "
+  },
+  {
+    "question": "How is air_temperature_c derived?",
+    "source": "docs/verification/wp7-5-intermediate.md",
+    "anchor": "| air_temperature_c | Air kelvin minus 273.15, rounded to 2 de"
+  },
+  {
+    "question": "How is process temperature converted from kelvin?",
+    "source": "docs/verification/wp7-5-intermediate.md",
+    "anchor": "| process_temperature_c | Process kelvin minus 273.15, rounded"
+  },
+  {
+    "question": "When is the process and air temperature difference rounded?",
+    "source": "docs/verification/wp7-5-intermediate.md",
+    "anchor": "| temperature_difference_k | Process kelvin minus air kelvin b"
+  },
+  {
+    "question": "What whole minute bands describe tool wear?",
+    "source": "docs/verification/wp7-5-intermediate.md",
+    "anchor": "| tool_wear_band_min | Whole wear minutes grouped into 0\u201399, 1"
+  },
+  {
+    "question": "How many category occurrences can one observation have?",
+    "source": "docs/verification/wp7-5-intermediate.md",
+    "anchor": "| category_count | Add the five boolean indicators as integers"
+  },
+  {
+    "question": "How does has_multiple_categories detect overlapping labels?",
+    "source": "docs/verification/wp7-5-intermediate.md",
+    "anchor": "| has_multiple_categories | category_count > 1, to identify ov"
+  },
+  {
+    "question": "What is the acceptance_rate_pct formula?",
+    "source": "docs/verification/wp7-5-intermediate.md",
+    "anchor": "| acceptance_rate_pct | 100 \u00d7 accepted / read, 2 decimals, to "
+  },
+  {
+    "question": "How is production_to_storage_seconds measured?",
+    "source": "docs/verification/wp7-5-intermediate.md",
+    "anchor": "| production_to_storage_seconds | persisted_at_utc minus produ"
+  },
+  {
+    "question": "What is one row of dim_data_source?",
+    "source": "docs/verification/wp7-6-dimensional.md",
+    "anchor": "| dim_data_source | One registered source per source_id | Filt"
+  },
+  {
+    "question": "What is the composite identity of dim_product?",
+    "source": "docs/verification/wp7-6-dimensional.md",
+    "anchor": "| dim_product | One product per (source_id, product_id) | Comp"
+  },
+  {
+    "question": "What distinguishes simulator equipment instances in dim_equipment?",
+    "source": "docs/verification/wp7-6-dimensional.md",
+    "anchor": "| dim_equipment | One observed simulator equipment instance pe"
+  },
+  {
+    "question": "Does dim_failure_type include unused codes?",
+    "source": "docs/verification/wp7-6-dimensional.md",
+    "anchor": "| dim_failure_type | One row per defined AI4I failure code, in"
+  },
+  {
+    "question": "Which calendar years does dim_date span?",
+    "source": "docs/verification/wp7-6-dimensional.md",
+    "anchor": "| dim_date | One UTC calendar date per day across full years s"
+  },
+  {
+    "question": "What identifies one stored observation in fct_equipment_observations?",
+    "source": "docs/verification/wp7-6-dimensional.md",
+    "anchor": "| fct_equipment_observations | One stored observation per (sou"
+  },
+  {
+    "question": "Does fct_ingestion_runs include retries?",
+    "source": "docs/verification/wp7-6-dimensional.md",
+    "anchor": "| fct_ingestion_runs | One attempt per run_id, including failu"
+  },
+  {
+    "question": "What is the grain of fct_streaming_events?",
+    "source": "docs/verification/wp7-6-dimensional.md",
+    "anchor": "| fct_streaming_events | One persisted simulated event per eve"
+  },
+  {
+    "question": "What is the key of bridge_observation_failures?",
+    "source": "docs/verification/wp7-6-dimensional.md",
+    "anchor": "| bridge_observation_failures | One true category per (observa"
+  },
+  {
+    "question": "Which dbt test hit a statement timeout?",
+    "source": "docs/verification/wp7-final.md",
+    "anchor": "A later standalone rebuild reached 200 passes, one statement t"
+  },
+  {
+    "question": "What happened during the Airflow retry drill?",
+    "source": "docs/verification/wp7-final.md",
+    "anchor": "The manual nexusai_analytics DAG test used the existing Compos"
+  },
+  {
+    "question": "How many partitions does the equipment topic have?",
+    "source": "infrastructure/kafka/README.md",
+    "anchor": "Equipment topic:  - Name: nexusai.equipment.events.v1 - Partit"
+  },
+  {
+    "question": "What is the dead letter topic name?",
+    "source": "infrastructure/kafka/README.md",
+    "anchor": "Dead-letter topic:  - Name: nexusai.equipment.dlq.v1 - Partiti"
+  },
+  {
+    "question": "What does streaming.equipment_events store?",
+    "source": "infrastructure/kafka/README.md",
+    "anchor": "The streaming.equipment_events table stores validated events, "
+  },
+  {
+    "question": "How many extra valid events entered incremental processing?",
+    "source": "infrastructure/spark/README.md",
+    "anchor": "Incremental processing:  - Additional valid events: 20 - Total"
+  },
+  {
+    "question": "Were obsolete files deleted during the retention-safe test?",
+    "source": "infrastructure/lakehouse/README.md",
+    "anchor": "No obsolete files were deleted during the retention-safe test."
+  }
+]

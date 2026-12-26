@@ -1,6 +1,7 @@
 # Python environment and cache
 .venv/
 .venv-dbt/
+.venv-wp8/
 analytics/dbt/**/target/
 analytics/dbt/**/logs/
 analytics/dbt/**/dbt_packages/
@@ -12,6 +13,7 @@ __pycache__/
 # Environment configuration and credentials
 .env
 .env.wp7
+.env.wp8
 powerbi/**/.pbi/
 powerbi/**/*.abf
 simple_auth_manager_passwords.json*

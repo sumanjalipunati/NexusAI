@@ -126,7 +126,7 @@ No cloud deployment or production availability guarantee is implied.
 | WP5 | Distributed processing | Completed locally |
 | WP6 | Lakehouse architecture | Completed locally |
 | WP7 | Analytics engineering | Release candidate |
-| WP8 | RAG and vector search | Planned |
+| WP8 | RAG and vector search | Local sparse, dense and hybrid search verified |
 | WP9 | SQL and RAG integration | Planned |
 | WP10 | Machine learning and MLflow | Planned |
 | WP11 | Reliability and security | Planned |
@@ -745,4 +745,51 @@ Verification covered local execution and Power BI Desktop. Two Desktop
 JSON schema versions were unavailable for external validation.
 Production deployment and scheduled refresh remain outside the verified scope.
 
-**Next planned package** is WP8, RAG and vector search.
+## WP8 - Retrieval-Augmented Generation and Vector Search
+
+**Status: Local implementation and evaluation**
+
+WP8 searches NexusAI documentation and returns passages with file and line
+references. It runs offline by default. An optional local model can generate
+an answer using the retrieved evidence.
+
+### Implemented capabilities
+
+- Markdown indexing with source tracking and stale index detection
+- Sparse TF-IDF vectors ranked by cosine similarity and query coverage
+- Optional Nomic embeddings, PostgreSQL pgvector storage and hybrid ranking
+- Edition filtering to distinguish published metrics from reference data
+- Extractive answers and optional local generation with citation checks
+- Retrieval evaluation against 54 questions with labelled reference passages
+
+### Verified results
+
+| Local check | Result |
+|---|---:|
+| Documents indexed | 11 |
+| Top-ranked answer examples passed | 8/8 |
+| Unsupported or empty query examples declined | 4/4 |
+
+### Reliability and recovery
+
+The local index uses atomic file replacement. PostgreSQL commits the vector
+refresh in one transaction. If the two snapshots disagree, dense and hybrid
+queries stop until the operator rebuilds the vectors. Sparse search can run
+independently of Docker and Ollama.
+
+### Technology
+
+Python 3.13, PostgreSQL 17, pgvector, psycopg, Ollama, Nomic Embed Text
+and Qwen 2.5 3B. Optional dependencies are in [requirements-wp8.txt](requirements-wp8.txt).
+
+### Detailed documentation
+
+- [WP8 setup and example queries](docs/wp8-guide.md)
+- [Retrieval metrics, recovery drills and limitations](docs/verification/wp8-results.md)
+
+### Scope and limitations
+
+These examples cover the bundled documentation. Unit tests use a model
+test double. Separate local Qwen checks returned the two expected failure
+rates with citations. See the [local comparison](docs/wp8-guide.md) for
+retrieval results. Production evaluation and WP9 SQL integration remain open.

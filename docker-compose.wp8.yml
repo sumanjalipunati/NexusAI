@@ -1,0 +1,20 @@
+name: nexusai-wp8
+services:
+  vectors:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: wp8
+      POSTGRES_USER: wp8
+      POSTGRES_PASSWORD: ${WP8_PASSWORD:?Missing WP8_PASSWORD}
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - vectors:/var/lib/postgresql/data
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "wp8", "-d", "wp8"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+volumes:
+  vectors:
