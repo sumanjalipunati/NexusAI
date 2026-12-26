@@ -674,16 +674,75 @@ remain outside the verified scope.
 
 Databricks and Azure deployment have not been completed.
 
-## WP7 - Analytics engineering with dbt and Power BI
+## WP7 - Analytics Engineering with dbt and Power BI
 
-The internal dbt build includes five staging views, five intermediate
-views, nine dimensional views and seven reporting views. Operational
-observations (10,000) are a reference population. Local reporting edition
-1 pairs the WP6 batch (11,000 observations) with a separately identified
-simulation (43 messages). Never add these populations.
+**Status: Implementation and local verification completed (release candidate)**
 
-The BI reader sees complete published editions. Open the project with
-[these verification instructions](powerbi/README.md). Local Desktop refresh
-passed on 25 December 2026. All five pages displayed data matching edition 1.
+WP7 extends NexusAI with dimensional modelling in dbt, automated data
+quality checks and a five-page Power BI report. The report presents
+batch observations and simulated equipment messages from WP6 side by side.
+
+### Implemented capabilities
+
+- Five staging views and five intermediate views for reusable calculations
+- Nine dimensional views and seven reporting views
+- Operational failure rates based on distinct observations
+- dbt tests for keys, relationships, missing values and business rules
+- Independent SQL checks of operational metrics and WP6 Gold summaries
+- Versioned publication of paired batch and simulation summaries
+- Read-only PostgreSQL access to complete reporting editions
+- Power BI semantic model and DAX measures pinned to a reviewed edition
+- Manually triggered Apache Airflow workflow for validation and publication
+
+### Verified results
+
+| Metric | Result |
+|---|---:|
+| dbt views built | 26/26 |
+| dbt tests passed | 204/204 |
+| Test fixture groups passed | 6/6 |
+| Operational reference observations | 10,000 |
+| Observations with a failure in the reference data | 339 (3.39%) |
+| WP6 batch observations in edition 1 | 11,000 |
+| Simulated messages in edition 1 | 43 |
+| Power BI pages matching edition 1 after refresh | 5/5 |
+| Existing project regression tests passed across two runs | 551/551 |
+
+### Reporting consistency and recovery
+
+The publisher checks both sets of WP6 Gold summaries before making an
+edition visible to the BI reader. Replaying the same inputs verifies
+the full content before reusing an existing edition.
+
+If publication fails, the report stays on its previously reviewed
+edition. After correcting the failure, the operator can rerun the
+workflow with the same verified inputs.
+
+Power BI Desktop refresh, displayed DAX results and selected report
+interactions passed local verification on 25 December 2026.
+
+### Technology
+
+dbt Core 1.12.8, dbt-postgres 1.11.0, PostgreSQL, Apache Airflow,
+Delta Lake and Power BI Desktop.
+
+dbt dependencies are maintained in [requirements-dbt.txt](requirements-dbt.txt).
+
+### Detailed documentation
+
+- [WP7 Technical Handbook](docs/wp7-handbook.md)
+- [Power BI Setup and Verification](powerbi/README.md)
+- [WP7 Verification Results](docs/verification/wp7-final.md)
+
+### Scope and limitations
+
+WP7 uses synthetic data. The operational reference, WP6 batch and
+simulated message counts describe separate populations and must not
+be added together. The 3.39% failure rate applies only to the operational
+reference data.
+
+Verification covered local execution and Power BI Desktop. Two Desktop
+JSON schema versions were unavailable for external validation.
+Production deployment and scheduled refresh remain outside the verified scope.
 
 **Next planned package** is WP8, RAG and vector search.
